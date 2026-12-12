@@ -143,19 +143,20 @@ const JOBS: Array<{
   stage: JobStage;
   value: number;
   scheduledOffset: number | null;
+  stageAgeDays: number;
 }> = [
-  { id: 'job_01', customer: 'cus_04', title: 'Furnace replacement estimate', stage: 'lead', value: 6200, scheduledOffset: null },
-  { id: 'job_02', customer: 'cus_19', title: 'Boiler service contract', stage: 'lead', value: 4800, scheduledOffset: null },
-  { id: 'job_03', customer: 'cus_13', title: 'Cold climate heat pump quote', stage: 'lead', value: 9500, scheduledOffset: null },
-  { id: 'job_04', customer: 'cus_02', title: 'Rooftop unit repair', stage: 'quoted', value: 7600, scheduledOffset: null },
-  { id: 'job_05', customer: 'cus_10', title: 'Duct cleaning and sealing', stage: 'quoted', value: 1450, scheduledOffset: null },
-  { id: 'job_06', customer: 'cus_17', title: 'Make-up air unit replacement', stage: 'quoted', value: 8400, scheduledOffset: null },
-  { id: 'job_07', customer: 'cus_21', title: 'Clubhouse HVAC upgrade', stage: 'quoted', value: 5200, scheduledOffset: null },
-  { id: 'job_08', customer: 'cus_09', title: 'Walk-in cooler condenser', stage: 'scheduled', value: 3800, scheduledOffset: 3 },
-  { id: 'job_09', customer: 'cus_11', title: 'Clubhouse boiler swap', stage: 'scheduled', value: 6900, scheduledOffset: 5 },
-  { id: 'job_10', customer: 'cus_22', title: 'Pool hall dehumidifier', stage: 'scheduled', value: 2700, scheduledOffset: 8 },
-  { id: 'job_11', customer: 'cus_16', title: 'Shop exhaust fan replacement', stage: 'completed', value: 1200, scheduledOffset: -2 },
-  { id: 'job_12', customer: 'cus_07', title: 'Cafe furnace tune-up', stage: 'completed', value: 400, scheduledOffset: -4 },
+  { id: 'job_01', customer: 'cus_04', title: 'Furnace replacement estimate', stage: 'lead', value: 6200, scheduledOffset: null, stageAgeDays: 12 },
+  { id: 'job_02', customer: 'cus_19', title: 'Boiler service contract', stage: 'lead', value: 4800, scheduledOffset: null, stageAgeDays: 6 },
+  { id: 'job_03', customer: 'cus_13', title: 'Cold climate heat pump quote', stage: 'lead', value: 9500, scheduledOffset: null, stageAgeDays: 3 },
+  { id: 'job_04', customer: 'cus_02', title: 'Rooftop unit repair', stage: 'quoted', value: 7600, scheduledOffset: null, stageAgeDays: 14 },
+  { id: 'job_05', customer: 'cus_10', title: 'Duct cleaning and sealing', stage: 'quoted', value: 1450, scheduledOffset: null, stageAgeDays: 9 },
+  { id: 'job_06', customer: 'cus_17', title: 'Make-up air unit replacement', stage: 'quoted', value: 8400, scheduledOffset: null, stageAgeDays: 7 },
+  { id: 'job_07', customer: 'cus_21', title: 'Clubhouse HVAC upgrade', stage: 'quoted', value: 5200, scheduledOffset: null, stageAgeDays: 4 },
+  { id: 'job_08', customer: 'cus_09', title: 'Walk-in cooler condenser', stage: 'scheduled', value: 3800, scheduledOffset: 3, stageAgeDays: 5 },
+  { id: 'job_09', customer: 'cus_11', title: 'Clubhouse boiler swap', stage: 'scheduled', value: 6900, scheduledOffset: 5, stageAgeDays: 6 },
+  { id: 'job_10', customer: 'cus_22', title: 'Pool hall dehumidifier', stage: 'scheduled', value: 2700, scheduledOffset: 8, stageAgeDays: 8 },
+  { id: 'job_11', customer: 'cus_16', title: 'Shop exhaust fan replacement', stage: 'completed', value: 1200, scheduledOffset: -2, stageAgeDays: 2 },
+  { id: 'job_12', customer: 'cus_07', title: 'Cafe furnace tune-up', stage: 'completed', value: 400, scheduledOffset: -4, stageAgeDays: 4 },
 ];
 
 /** A date inside the current month, at most `offset` days after the first. */
@@ -285,6 +286,7 @@ export function buildDemoDataset(asOf: string): Dataset {
     value: seed.value,
     scheduledDate:
       seed.scheduledOffset === null ? null : addDays(asOf, seed.scheduledOffset),
+    stageEnteredDate: addDays(asOf, -seed.stageAgeDays),
   }));
 
   const expenses: Expense[] = EXPENSES.map((seed) => ({

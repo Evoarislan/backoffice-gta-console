@@ -75,6 +75,8 @@ export interface Job {
   stage: JobStage;
   value: number;
   scheduledDate: string | null;
+  /** The day the job entered its current stage. Drives the age in stage. */
+  stageEnteredDate: string;
 }
 
 export interface Expense {

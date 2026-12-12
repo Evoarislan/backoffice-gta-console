@@ -38,7 +38,8 @@ export default async function QueuePage() {
         lede="Chase emails the agent drafted and wants you to sign off. Approve or reject each one. Nothing sends by itself."
         aside={
           <>
-            <span className="chip">{pending.length} waiting</span>
+            <span className="chip">Demo company</span>
+            <span>{pending.length} waiting</span>
             <span>As of {formatDate(asOf)}</span>
           </>
         }
