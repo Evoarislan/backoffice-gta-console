@@ -160,6 +160,41 @@ export function agentCard(slug: AgentSlug) {
   };
 }
 
+/**
+ * The root card for the whole suite. Wellknown only accepts a card at
+ * /.well-known/agent-card.json on the agent's own origin, so this sits at the
+ * site root and points at the three agents.
+ */
+export function suiteCard() {
+  return {
+    name: 'BackOffice GTA',
+    description:
+      'An operator console for a done for you invoice chasing service for GTA trades companies. Three agents do the work. The Chaser drafts chase emails up a three step ladder for overdue invoices. The Bookkeeper summarizes money collected, outstanding, overdue and profit and loss from the ledger. The Supervisor enforces the approval gate and keeps the audit log. Every chase draft waits in the queue for a human yes. There is no bulk approve and no send path for a drafted or rejected draft. In production the Chaser runs inside a Sandcovery sandbox. One live sandbox run on Dec 11, 2026 checked 14 overdue invoices worth $38,450 and drafted 12 chase emails. No email was sent and the sandbox was destroyed after the run. Runs in this demo build are simulated on the app server, not in a sandbox.',
+    version: VERSION,
+    origin: SITE_ORIGIN,
+    url: `${SITE_ORIGIN}/agents/evidence`,
+    documentationUrl: DOCS_URL,
+    provider: {
+      organization: 'BackOffice GTA',
+      url: DOCS_URL,
+    },
+    capabilities: {
+      streaming: false,
+      pushNotifications: false,
+      stateTransitionHistory: false,
+    },
+    defaultInputModes: ['application/json'],
+    defaultOutputModes: ['application/json'],
+    agents: AGENT_ORDER.map((slug) => ({
+      name: AGENTS[slug].name,
+      description: AGENTS[slug].role,
+      card: `${SITE_ORIGIN}${agentCardPath(slug)}`,
+      status: `${SITE_ORIGIN}${agentStatusPath(slug)}`,
+    })),
+    lastRunEvidence: `${SITE_ORIGIN}/agents/evidence`,
+  };
+}
+
 /** The small status answer for one agent. */
 export function agentStatus(slug: AgentSlug) {
   const agent = AGENTS[slug];
