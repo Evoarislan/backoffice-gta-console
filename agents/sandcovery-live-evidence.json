@@ -1,0 +1,155 @@
+{
+  "mode": "live",
+  "provider": "sandcovery",
+  "sandboxId": "sbx_01a2664b-5e94-7299-a6ed-7b9c0541f9f8",
+  "landedSlug": "ec2/2x4",
+  "attempts": [
+    {
+      "duration_ms": 17682,
+      "failure": null,
+      "provider": "ec2",
+      "started_at": "2026-12-11T18:09:06.828Z"
+    }
+  ],
+  "trialKeyExpiresAt": "2026-12-11T21:45:43.371Z",
+  "agent": "chaser",
+  "runStartedAt": "2026-12-11T18:09:24.945024+00:00",
+  "runFinishedAt": "2026-12-11T18:09:24.945065+00:00",
+  "host": "ip-172-31-46-214.us-west-2.compute.internal",
+  "invoicesChecked": 14,
+  "overdueTotal": 38450,
+  "drafts": [
+    {
+      "invoice": "NP-1001",
+      "customer": "Maple Ridge Condominium Corp",
+      "amount": 6850,
+      "daysOverdue": 97,
+      "rung": 3,
+      "status": "drafted",
+      "createdBy": "chaser-agent",
+      "subject": "Escalation: invoice NP-1001, $6,850, 97 days overdue",
+      "body": "Hi Property Manager, invoice NP-1001 for $6,850 is 97 days overdue despite earlier reminders. We need payment or a written payment plan within five business days, after which the account goes to collections review and further work is paused. Dan, NorthPeak Heating and Air"
+    },
+    {
+      "invoice": "NP-1002",
+      "customer": "Sample Customer 2",
+      "amount": 5400,
+      "daysOverdue": 92,
+      "rung": 3,
+      "status": "drafted",
+      "createdBy": "chaser-agent",
+      "subject": "Escalation: invoice NP-1002, $5,400, 92 days overdue",
+      "body": "Hi Owner, invoice NP-1002 for $5,400 is 92 days overdue despite earlier reminders. We need payment or a written payment plan within five business days, after which the account goes to collections review and further work is paused. Dan, NorthPeak Heating and Air"
+    },
+    {
+      "invoice": "NP-1003",
+      "customer": "Sample Customer 3",
+      "amount": 4900,
+      "daysOverdue": 74,
+      "rung": 3,
+      "status": "drafted",
+      "createdBy": "chaser-agent",
+      "subject": "Escalation: invoice NP-1003, $4,900, 74 days overdue",
+      "body": "Hi Owner, invoice NP-1003 for $4,900 is 74 days overdue despite earlier reminders. We need payment or a written payment plan within five business days, after which the account goes to collections review and further work is paused. Dan, NorthPeak Heating and Air"
+    },
+    {
+      "invoice": "NP-1004",
+      "customer": "Sample Customer 4",
+      "amount": 4200,
+      "daysOverdue": 63,
+      "rung": 3,
+      "status": "drafted",
+      "createdBy": "chaser-agent",
+      "subject": "Escalation: invoice NP-1004, $4,200, 63 days overdue",
+      "body": "Hi Owner, invoice NP-1004 for $4,200 is 63 days overdue despite earlier reminders. We need payment or a written payment plan within five business days, after which the account goes to collections review and further work is paused. Dan, NorthPeak Heating and Air"
+    },
+    {
+      "invoice": "NP-1005",
+      "customer": "Sample Customer 5",
+      "amount": 3600,
+      "daysOverdue": 52,
+      "rung": 3,
+      "status": "drafted",
+      "createdBy": "chaser-agent",
+      "subject": "Escalation: invoice NP-1005, $3,600, 52 days overdue",
+      "body": "Hi Owner, invoice NP-1005 for $3,600 is 52 days overdue despite earlier reminders. We need payment or a written payment plan within five business days, after which the account goes to collections review and further work is paused. Dan, NorthPeak Heating and Air"
+    },
+    {
+      "invoice": "NP-1006",
+      "customer": "Sample Customer 6",
+      "amount": 3150,
+      "daysOverdue": 44,
+      "rung": 2,
+      "status": "drafted",
+      "createdBy": "chaser-agent",
+      "subject": "Second notice: invoice NP-1006 is 44 days overdue",
+      "body": "Hi Owner, invoice NP-1006 for $3,150 is now 44 days past due. Please arrange payment this week, or reply with a date we can count on. Dan, NorthPeak Heating and Air"
+    },
+    {
+      "invoice": "NP-1007",
+      "customer": "Sample Customer 7",
+      "amount": 2800,
+      "daysOverdue": 33,
+      "rung": 2,
+      "status": "drafted",
+      "createdBy": "chaser-agent",
+      "subject": "Second notice: invoice NP-1007 is 33 days overdue",
+      "body": "Hi Owner, invoice NP-1007 for $2,800 is now 33 days past due. Please arrange payment this week, or reply with a date we can count on. Dan, NorthPeak Heating and Air"
+    },
+    {
+      "invoice": "NP-1008",
+      "customer": "Sample Customer 8",
+      "amount": 2250,
+      "daysOverdue": 26,
+      "rung": 2,
+      "status": "drafted",
+      "createdBy": "chaser-agent",
+      "subject": "Second notice: invoice NP-1008 is 26 days overdue",
+      "body": "Hi Owner, invoice NP-1008 for $2,250 is now 26 days past due. Please arrange payment this week, or reply with a date we can count on. Dan, NorthPeak Heating and Air"
+    },
+    {
+      "invoice": "NP-1009",
+      "customer": "Sample Customer 9",
+      "amount": 1750,
+      "daysOverdue": 21,
+      "rung": 2,
+      "status": "drafted",
+      "createdBy": "chaser-agent",
+      "subject": "Second notice: invoice NP-1009 is 21 days overdue",
+      "body": "Hi Owner, invoice NP-1009 for $1,750 is now 21 days past due. Please arrange payment this week, or reply with a date we can count on. Dan, NorthPeak Heating and Air"
+    },
+    {
+      "invoice": "NP-1010",
+      "customer": "Sample Customer 10",
+      "amount": 1200,
+      "daysOverdue": 17,
+      "rung": 1,
+      "status": "drafted",
+      "createdBy": "chaser-agent",
+      "subject": "Friendly reminder: invoice NP-1010 for $1,200",
+      "body": "Hi Owner, a quick note that invoice NP-1010 for $1,200 was due 17 days ago. If payment is already on its way, thank you and please ignore this. If not, e-transfer works well. Any questions, just reply. Dan, NorthPeak Heating and Air"
+    },
+    {
+      "invoice": "NP-1011",
+      "customer": "Sample Customer 11",
+      "amount": 950,
+      "daysOverdue": 12,
+      "rung": 1,
+      "status": "drafted",
+      "createdBy": "chaser-agent",
+      "subject": "Friendly reminder: invoice NP-1011 for $950",
+      "body": "Hi Owner, a quick note that invoice NP-1011 for $950 was due 12 days ago. If payment is already on its way, thank you and please ignore this. If not, e-transfer works well. Any questions, just reply. Dan, NorthPeak Heating and Air"
+    },
+    {
+      "invoice": "NP-1012",
+      "customer": "Sample Customer 12",
+      "amount": 620,
+      "daysOverdue": 9,
+      "rung": 1,
+      "status": "drafted",
+      "createdBy": "chaser-agent",
+      "subject": "Friendly reminder: invoice NP-1012 for $620",
+      "body": "Hi Owner, a quick note that invoice NP-1012 for $620 was due 9 days ago. If payment is already on its way, thank you and please ignore this. If not, e-transfer works well. Any questions, just reply. Dan, NorthPeak Heating and Air"
+    }
+  ]
+}
