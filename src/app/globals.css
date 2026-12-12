@@ -1236,6 +1236,50 @@ tbody tr:hover {
   }
 }
 
+/* ---------- agents ---------- */
+
+.evidence-heading {
+  margin: 22px 0 12px;
+}
+
+.agent-role {
+  color: var(--ink-2);
+  min-width: 260px;
+}
+
+.evidence-link {
+  color: var(--brand-2);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.evidence-link:hover,
+.evidence-link:focus-visible {
+  border-bottom-color: var(--brand-2);
+}
+
+.run-facts th {
+  width: 190px;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.run-facts td {
+  color: var(--ink-2);
+}
+
+@media (max-width: 640px) {
+  .run-facts th {
+    width: 120px;
+    white-space: normal;
+  }
+}
+
 /* ---------- clients ---------- */
 
 .client-table {
