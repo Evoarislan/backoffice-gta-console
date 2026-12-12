@@ -45,15 +45,15 @@ export const AGENTS: Record<AgentSlug, AgentDefinition> = {
   chaser: {
     slug: 'chaser',
     name: 'Chaser',
-    role: 'Drafts invoice chase emails up a three step ladder.',
+    role: 'Drafts each invoice chase step up a three step ladder.',
     description:
-      'Drafts chase emails for overdue invoices and moves each one up a three step ladder: friendly reminder at 7 days, firm follow up at 21 days, escalation at 45 days. Every draft waits in the approval queue for a human yes. In production the Chaser runs inside a Sandcovery sandbox. One live sandbox run on Dec 11, 2026 checked 14 overdue invoices and drafted 12 chase emails. Runs in this demo build are simulated on the app server, not in a sandbox.',
+      'Drafts chase messages for overdue invoices and moves each one up a three step ladder: an email at 7 days, a short text message at 21 days, and a call script at 45 days. Every draft waits in the approval queue for a human yes. In production the Chaser runs inside a Sandcovery sandbox. One live sandbox run on Dec 11, 2026 checked 14 overdue invoices and drafted 12 chase emails. Runs in this demo build are simulated on the app server, not in a sandbox.',
     skills: [
       {
         id: 'chase-ladder-drafting',
         name: 'Chase ladder drafting',
         description:
-          'Drafts the next chase email for each overdue invoice at the rung that has come due. Drafts never send by themselves. In production this runs inside a Sandcovery sandbox.',
+          'Drafts the next chase step for each overdue invoice at the rung that has come due: an email, a short text message, or a call script the owner reads. Drafts never send or call by themselves. In production this runs inside a Sandcovery sandbox.',
         tags: ['invoicing', 'invoice chasing', 'drafts', 'sandcovery'],
       },
     ],
@@ -169,7 +169,7 @@ export function suiteCard() {
   return {
     name: 'BackOffice GTA',
     description:
-      'An operator console for a done for you invoice chasing service for GTA trades companies. Three agents do the work. The Chaser drafts chase emails up a three step ladder for overdue invoices. The Bookkeeper summarizes money collected, outstanding, overdue and profit and loss from the ledger. The Supervisor enforces the approval gate and keeps the audit log. Every chase draft waits in the queue for a human yes. There is no bulk approve and no send path for a drafted or rejected draft. In production the Chaser runs inside a Sandcovery sandbox. One live sandbox run on Dec 11, 2026 checked 14 overdue invoices worth $38,450 and drafted 12 chase emails. No email was sent and the sandbox was destroyed after the run. Runs in this demo build are simulated on the app server, not in a sandbox.',
+      'An operator console for a done for you invoice chasing service for GTA trades companies. Three agents do the work. The Chaser drafts the next chase step up a three step ladder for overdue invoices: an email, a text message, then a call script. The Bookkeeper summarizes money collected, outstanding, overdue and profit and loss from the ledger. The Supervisor enforces the approval gate and keeps the audit log. Every chase draft waits in the queue for a human yes. There is no bulk approve and no send path for a drafted or rejected draft. In production the Chaser runs inside a Sandcovery sandbox. One live sandbox run on Dec 11, 2026 checked 14 overdue invoices worth $38,450 and drafted 12 chase emails. No email was sent and the sandbox was destroyed after the run. Runs in this demo build are simulated on the app server, not in a sandbox.',
     version: VERSION,
     origin: SITE_ORIGIN,
     url: `${SITE_ORIGIN}/agents/evidence`,

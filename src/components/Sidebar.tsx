@@ -12,6 +12,11 @@ const NAV = [
   { href: '/reports', label: 'Reports' },
 ];
 
+const TOOLS = [
+  { href: '/capture', label: 'Capture' },
+  { href: '/roadmap', label: 'Roadmap' },
+];
+
 export function Sidebar({ company }: { company: Company }) {
   const pathname = usePathname();
 
@@ -26,6 +31,24 @@ export function Sidebar({ company }: { company: Company }) {
         <span className="nav-label">Work</span>
         {NAV.map((item) => {
           const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="nav-link"
+              aria-current={active ? 'page' : undefined}
+            >
+              <span className="nav-dot" aria-hidden="true" />
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <nav className="nav" aria-label="Tools">
+        <span className="nav-label">Tools</span>
+        {TOOLS.map((item) => {
+          const active = pathname.startsWith(item.href);
           return (
             <Link
               key={item.href}

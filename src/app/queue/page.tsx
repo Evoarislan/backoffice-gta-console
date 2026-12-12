@@ -35,7 +35,7 @@ export default async function QueuePage() {
       <PageHeader
         eyebrow="Queue"
         title="Approval queue"
-        lede="Chase emails the agent drafted and wants you to sign off. Approve or reject each one. Nothing sends by itself."
+        lede="Chase messages the agent drafted and wants you to sign off. Each rung has its own channel: email, then a text message, then a phone call script. Approve or reject each one. Nothing sends or calls by itself."
         aside={
           <>
             <span className="chip">Demo company</span>
@@ -48,8 +48,9 @@ export default async function QueuePage() {
       <section className="gate-note" aria-label="Approval gate">
         <span className="gate-badge">Gate</span>
         <p>
-          Nothing sends without a human yes. A draft can only move to sent after you approve it. There
-          is no bulk approve and no send path for a drafted or rejected item.
+          Nothing sends or calls without a human yes. A draft can only move to sent after you approve it. There
+          is no bulk approve and no send path for a drafted or rejected item. Rung 1 is an email, rung 2 a
+          text message, rung 3 a call script the owner reads on the call.
         </p>
       </section>
 
@@ -124,7 +125,7 @@ export default async function QueuePage() {
             </h2>
             <p className="section-sub">
               {decided.length} {plural(decided.length, 'draft')} with a decision. Approved drafts wait
-              for the email worker. Rejected drafts will not send.
+              for the sender. Rejected drafts will not send.
             </p>
           </div>
 

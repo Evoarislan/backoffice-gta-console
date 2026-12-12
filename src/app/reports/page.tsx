@@ -177,7 +177,7 @@ export default async function ReportsPage() {
               value={String(rejected)}
               sub="will not send"
             />
-            <Stat label="Sent" value={String(sent)} sub="chase emails after approval" />
+            <Stat label="Sent" value={String(sent)} sub="chase drafts sent after approval" />
           </div>
           <p className="report-note">
             Every send needs an approval first. Drafts are checked against the ladder at 7, 21 and 45

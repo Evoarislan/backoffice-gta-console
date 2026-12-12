@@ -1,4 +1,5 @@
 import { LADDER } from '@/lib/domain/money';
+import { CHANNEL_WORD, RUNG_CHANNEL } from '@/lib/domain/queue';
 import type { MoneyBoard, NextRung } from '@/lib/domain/types';
 import { formatCad, plural } from '@/lib/format';
 
@@ -14,7 +15,9 @@ function rungPill(next: NextRung): { className: string; text: string } {
 }
 
 export function OverdueTable({ board }: { board: MoneyBoard }) {
-  const ladderLine = LADDER.map((rung) => `rung ${rung.rung} at ${rung.triggerDay} days`).join(', ');
+  const ladderLine = LADDER.map(
+    (rung) => `rung ${rung.rung} ${CHANNEL_WORD[RUNG_CHANNEL[rung.rung]]} at ${rung.triggerDay} days`,
+  ).join(', ');
 
   return (
     <section className="card" aria-labelledby="overdue-title">
@@ -93,7 +96,9 @@ export function OverdueTable({ board }: { board: MoneyBoard }) {
           Total overdue <strong className="num">{formatCad(board.overdue.total)}</strong>
         </span>
       </div>
-      <p className="table-note">Ladder: {ladderLine}. Each rung is one chase email.</p>
+      <p className="table-note">
+        Ladder: {ladderLine}. Every step needs your yes before it goes out.
+      </p>
     </section>
   );
 }

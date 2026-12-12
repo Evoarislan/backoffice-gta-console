@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { torontoTimestamp, torontoToday } from '../date';
-import { assertTransition, buildDrafts, draftsFromDataset } from '../domain/queue';
+import { assertTransition, buildDrafts, draftsFromDataset, CHANNEL_LABEL, channelFor } from '../domain/queue';
 import type { AuditEntry, ChaseEvent, ChaseStatus, Dataset } from '../domain/types';
 import { getDataset } from './repo';
 
@@ -160,7 +160,7 @@ function seedAudit(dataset: Dataset, drafts: ChaseEvent[], asOf: string): AuditE
       action: 'chase.sent',
       targetType: 'invoice',
       targetId: invoiceNumber.get(event.invoiceId) ?? event.invoiceId,
-      detail: `Rung ${event.rung} sent after approval.`,
+      detail: `Rung ${event.rung} ${CHANNEL_LABEL[channelFor(event.rung)].toLowerCase()} sent after approval.`,
       at: `${event.approvedAt ?? event.createdAt}T09:00`,
     }));
 
@@ -213,6 +213,7 @@ function decisionAudit(dataset: Dataset, drafts: ChaseEvent[], state: PersistedS
     if (!decision) return [];
 
     const targetId = invoiceNumber.get(draft.invoiceId) ?? draft.invoiceId;
+    const channel = CHANNEL_LABEL[channelFor(draft.rung)].toLowerCase();
     if (decision.s === 'a') {
       return [
         {
@@ -221,7 +222,7 @@ function decisionAudit(dataset: Dataset, drafts: ChaseEvent[], state: PersistedS
           action: 'chase.approved',
           targetType: 'invoice',
           targetId,
-          detail: `Rung ${draft.rung} draft approved. No email has been sent yet.`,
+          detail: `Rung ${draft.rung} ${channel} draft approved. Nothing has been sent or called yet.`,
           at: decision.at,
         },
       ];
@@ -234,7 +235,7 @@ function decisionAudit(dataset: Dataset, drafts: ChaseEvent[], state: PersistedS
           action: 'chase.rejected',
           targetType: 'invoice',
           targetId,
-          detail: `Rung ${draft.rung} draft rejected. It will not send.`,
+          detail: `Rung ${draft.rung} ${channel} draft rejected. It will not send.`,
           at: decision.at,
         },
       ];
@@ -246,7 +247,7 @@ function decisionAudit(dataset: Dataset, drafts: ChaseEvent[], state: PersistedS
         action: 'chase.sent',
         targetType: 'invoice',
         targetId,
-        detail: `Rung ${draft.rung} sent after approval by ${draft.approvedBy ?? OPERATOR}.`,
+        detail: `Rung ${draft.rung} ${channel} sent after approval by ${draft.approvedBy ?? OPERATOR}.`,
         at: decision.at,
       },
     ];

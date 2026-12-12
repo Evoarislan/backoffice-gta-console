@@ -1,5 +1,11 @@
 import type { ChaseEvent, ChaseStatus, Customer, Invoice } from '@/lib/domain/types';
-import { RUNG_LABEL } from '@/lib/domain/queue';
+import {
+  CHANNEL_LABEL,
+  CHANNEL_NOTE,
+  RUNG_LABEL,
+  TEXT_LIMIT,
+  channelFor,
+} from '@/lib/domain/queue';
 import { formatCad, plural } from '@/lib/format';
 
 const STATUS_LABEL: Record<ChaseStatus, string> = {
@@ -21,9 +27,15 @@ export function DraftCard({
   daysOverdue: number;
 }) {
   const isDrafted = draft.status === 'drafted';
+  const channel = channelFor(draft.rung);
+  const channelLabel = CHANNEL_LABEL[channel];
+  const bodyLength = draft.body.length;
 
   return (
-    <article className={`draft draft-${draft.status}`} aria-label={`Draft for ${invoice.number}`}>
+    <article
+      className={`draft draft-${draft.status} draft-channel-${channel}`}
+      aria-label={`${channelLabel} draft for ${invoice.number}`}
+    >
       <header className="draft-head">
         <div className="draft-who">
           <h3 className="draft-customer">{customer.name}</h3>
@@ -42,20 +54,36 @@ export function DraftCard({
           </p>
         </div>
         <div className="draft-tags">
+          <span className={`pill channel-tag channel-${channel}`}>{channelLabel}</span>
           <span className="pill rung-tag">Rung {draft.rung}</span>
           <span className="draft-rung-name">{RUNG_LABEL[draft.rung]}</span>
           <span className={`status status-${draft.status}`}>{STATUS_LABEL[draft.status]}</span>
         </div>
       </header>
 
-      <div className="draft-mail">
-        <p className="draft-subject">{draft.subject}</p>
+      <div className={`draft-mail draft-mail-${channel}`}>
+        {channel === 'email' ? <p className="draft-subject">{draft.subject}</p> : null}
+        {channel === 'text' ? (
+          <p className="draft-channel-line">
+            To {customer.contactName} at {customer.phone}
+          </p>
+        ) : null}
+        {channel === 'call' ? (
+          <p className="draft-channel-line">Script for {customer.contactName} at {customer.phone}</p>
+        ) : null}
         <p className="draft-body">{draft.body}</p>
+        <p className="draft-channel-note">
+          {CHANNEL_NOTE[channel]}
+          {channel === 'text'
+            ? ` ${bodyLength} of ${TEXT_LIMIT} characters.`
+            : null}
+        </p>
       </div>
 
       <footer className="draft-foot">
         <span className="draft-by">
-          Drafted by {draft.createdBy}. {isDrafted ? 'Nothing sends without your yes.' : null}
+          Drafted by {draft.createdBy}.{' '}
+          {isDrafted ? 'Nothing sends or calls without your yes.' : null}
         </span>
         {isDrafted ? (
           <div className="draft-actions">
@@ -68,7 +96,7 @@ export function DraftCard({
             <form action="/queue/approve" method="post">
               <input type="hidden" name="draftId" value={draft.id} />
               <button type="submit" className="btn btn-approve">
-                Approve
+                {channel === 'call' ? 'Approve call script' : 'Approve'}
               </button>
             </form>
           </div>

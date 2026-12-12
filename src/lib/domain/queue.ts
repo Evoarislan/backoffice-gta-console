@@ -1,4 +1,4 @@
-import { daysBetween } from '../date';
+import { daysBetween, formatDate } from '../date';
 import { formatCad } from '../format';
 import { LADDER } from './money';
 import type {
@@ -16,6 +16,42 @@ export const RUNG_LABEL: Record<ChaseRung, string> = {
   2: 'Firm follow up',
   3: 'Escalation notice',
 };
+
+/** The outreach channel each rung uses. */
+export type ChaseChannel = 'email' | 'text' | 'call';
+
+export const RUNG_CHANNEL: Record<ChaseRung, ChaseChannel> = {
+  1: 'email',
+  2: 'text',
+  3: 'call',
+};
+
+export const CHANNEL_LABEL: Record<ChaseChannel, string> = {
+  email: 'Email',
+  text: 'Text message',
+  call: 'Phone call script',
+};
+
+/** The channel name inside a sentence. */
+export const CHANNEL_WORD: Record<ChaseChannel, string> = {
+  email: 'an email',
+  text: 'a text message',
+  call: 'a call script',
+};
+
+/** A short, plain sentence about how the channel works. */
+export const CHANNEL_NOTE: Record<ChaseChannel, string> = {
+  email: 'Sends to the customer mailbox.',
+  text: 'Sends as one short text message.',
+  call: 'The owner reads this script on the call. No call is placed by the app.',
+};
+
+export function channelFor(rung: ChaseRung): ChaseChannel {
+  return RUNG_CHANNEL[rung];
+}
+
+/** The longest text message this console will draft. */
+export const TEXT_LIMIT = 320;
 
 /** Allowed state changes for a chase draft. Nothing else is legal. */
 const ALLOWED: Record<ChaseStatus, ChaseStatus[]> = {
@@ -57,17 +93,21 @@ export function rungSubject(rung: ChaseRung, invoice: Invoice): string {
   return `Final notice before collections: invoice ${invoice.number}`;
 }
 
+/**
+ * The draft body for a rung, written in the shape of its channel: an email,
+ * a short text message, or a script the owner reads on the call.
+ */
 export function rungBody(rung: ChaseRung, invoice: Invoice, customer: Customer): string {
   const amount = formatCad(invoice.amount);
-  const greeting = `Hi ${customer.contactName},`;
+  const due = formatDate(invoice.dueDate);
 
   if (rung === 1) {
-    return `${greeting} invoice ${invoice.number} for ${amount} was due on ${invoice.dueDate}. Could you confirm when the payment is going out? If something is holding it up, a short reply is enough. Thanks, NorthPeak Heating and Air.`;
+    return `Hi ${customer.contactName}, invoice ${invoice.number} for ${amount} was due on ${due}. Could you confirm when the payment is going out? If something is holding it up, a short reply is enough. Thanks, NorthPeak Heating and Air.`;
   }
   if (rung === 2) {
-    return `${greeting} invoice ${invoice.number} for ${amount} is now well past due. Please reply with a payment date this week, or let us know what needs to be sorted out first. Thanks, Dan Whitfield, NorthPeak Heating and Air.`;
+    return `Hi ${customer.contactName}, invoice ${invoice.number} for ${amount} was due ${due} and is still unpaid. Can you send payment this week, or reply with a date? NorthPeak Heating and Air. Reply STOP to opt out.`;
   }
-  return `${greeting} this is a final notice on invoice ${invoice.number} for ${amount}. It is more than 45 days past the due date. Please send payment or reply by the end of the week so we can keep the account open and avoid collections. Thanks, Dan Whitfield, NorthPeak Heating and Air.`;
+  return `Hi ${customer.contactName}, this is Dan from NorthPeak Heating and Air. I am calling about invoice ${invoice.number} for ${amount}, due ${due}. It is now more than 45 days past due. I wanted to check if the payment is scheduled, and whether anything on your side needs sorting out first. If it helps, I can send the invoice again while we are on the call. Thank you.`;
 }
 
 /** Build the drafts a nightly run would create for the current ladder state. */
