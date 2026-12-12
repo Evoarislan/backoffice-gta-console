@@ -2,16 +2,14 @@ import { torontoToday } from '../date';
 import { buildMoneyBoard } from '../domain/money';
 import type { Dataset, MoneyBoard } from '../domain/types';
 import { buildDemoDataset } from './demo-company';
-import { loadDatasetFromDb } from '../db/postgres';
 
 /**
  * One place that decides where the numbers come from.
- * Postgres when DATABASE_URL is set, the seeded demo dataset otherwise.
- * Sprint 2 screens plug in here.
+ * The app serves the seeded demo dataset, so the same figures appear in every
+ * environment. The Workers build cannot open a direct Postgres socket, so the
+ * database stays a seeding target only (see scripts/seed-db.ts).
  */
 export async function getDataset(asOf: string): Promise<Dataset> {
-  const fromDb = await loadDatasetFromDb();
-  if (fromDb && fromDb.invoices.length > 0) return fromDb;
   return buildDemoDataset(asOf);
 }
 
