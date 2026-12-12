@@ -1,0 +1,19 @@
+{
+  "mode": "live",
+  "provider": "sandcovery",
+  "sandboxId": "sbx_01a2664b-0918-7411-a5b8-9bf74223045c",
+  "landedSlug": "ec2/2x4",
+  "attempts": [
+    {
+      "duration_ms": 3423,
+      "failure": null,
+      "provider": "ec2",
+      "started_at": "2026-12-11T18:08:45.005Z"
+    }
+  ],
+  "trialKeyExpiresAt": "2026-12-11T21:45:43.371Z",
+  "duration_ms": 1236,
+  "exit_code": 127,
+  "stderr": "sh: line 63: node: command not found\n",
+  "stdout": ""
+}
