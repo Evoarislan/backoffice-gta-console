@@ -120,7 +120,7 @@ export default async function QueuePage() {
         <section className="queue-section" aria-labelledby="decided-title">
           <div className="section-head">
             <h2 className="section-title" id="decided-title">
-              Handled this session
+              Handled
             </h2>
             <p className="section-sub">
               {decided.length} {plural(decided.length, 'draft')} with a decision. Approved drafts wait
