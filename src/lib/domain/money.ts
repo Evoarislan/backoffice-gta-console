@@ -1,4 +1,4 @@
-import { daysBetween, monthName, startOfMonth } from '../date';
+import { addDays, daysBetween, formatShortDate, monthName, startOfMonth } from '../date';
 import type {
   AgingBucket,
   ChaseEvent,
@@ -93,6 +93,19 @@ export function buildMoneyBoard(input: {
     .reduce((sum, payment) => sum + payment.amount, 0);
   const collectedCount = payments.filter((payment) => inMonth(payment.date)).length;
 
+  const collectedByWeek: MoneyBoard['collectedByWeek'] = [];
+  for (let index = 0; index < 5; index += 1) {
+    const start = addDays(monthStart, index * 7);
+    if (start > asOf) break;
+    const end = addDays(start, 6);
+    collectedByWeek.push({
+      label: `Week of ${formatShortDate(start)}`,
+      total: payments
+        .filter((payment) => payment.date >= start && payment.date <= end && inMonth(payment.date))
+        .reduce((sum, payment) => sum + payment.amount, 0),
+    });
+  }
+
   const outstandingTotal = openInvoices.reduce((sum, invoice) => sum + invoice.amount, 0);
 
   const overdueInvoices = openInvoices
@@ -172,6 +185,7 @@ export function buildMoneyBoard(input: {
     outstanding: { total: outstandingTotal, count: openInvoices.length },
     overdue: { total: overdueTotal, count: overdueInvoices.length, oldestDays },
     aging,
+    collectedByWeek,
     pnl: {
       revenue,
       revenueTotal,

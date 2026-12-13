@@ -1,5 +1,6 @@
 import { PageHeader } from '@/components/PageHeader';
 import { AgingCard } from '@/components/money/AgingCard';
+import { CashChart } from '@/components/money/CashChart';
 import { KpiRow } from '@/components/money/KpiRow';
 import { OverdueTable } from '@/components/money/OverdueTable';
 import { PnlCard } from '@/components/money/PnlCard';
@@ -28,6 +29,7 @@ export default async function MoneyPage() {
 
       <KpiRow board={board} />
       <AgingCard board={board} />
+      <CashChart board={board} />
       <PnlCard board={board} />
       <OverdueTable board={board} />
     </div>

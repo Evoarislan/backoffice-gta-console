@@ -152,6 +152,8 @@ export interface MoneyBoard {
   outstanding: { total: number; count: number };
   overdue: { total: number; count: number; oldestDays: number };
   aging: AgingBucket[];
+  /** Payments this month, grouped into weeks of the month. */
+  collectedByWeek: { label: string; total: number }[];
   pnl: {
     revenue: CategoryTotal<InvoiceCategory>[];
     revenueTotal: number;

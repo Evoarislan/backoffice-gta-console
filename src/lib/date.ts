@@ -59,6 +59,15 @@ export function formatDate(iso: string): string {
   }).format(new Date(`${iso}T12:00:00Z`));
 }
 
+/** A date as "Dec 1", with no year. */
+export function formatShortDate(iso: string): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${iso}T12:00:00Z`));
+}
+
 export function monthName(iso: string): string {
   return new Intl.DateTimeFormat('en-CA', {
     month: 'long',
