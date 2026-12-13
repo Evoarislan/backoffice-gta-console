@@ -189,8 +189,7 @@ export default async function ReportsPage() {
           <div>
             <h3 className="report-heading">Pilot offer</h3>
             <p className="pilot-line">
-              <strong>$350</strong> for a 30-day pilot. Then <strong>$650</strong> a month, cancel any
-              time.
+              <strong>$59</strong> a month, first 30 days as the pilot, cancel any time.
             </p>
             <p className="report-note">
               The pilot covers invoicing, the approval queue and the chase ladder for one company.
