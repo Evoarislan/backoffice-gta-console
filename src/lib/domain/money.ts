@@ -108,6 +108,25 @@ export function buildMoneyBoard(input: {
 
   const outstandingTotal = openInvoices.reduce((sum, invoice) => sum + invoice.amount, 0);
 
+  // Five checkpoints from the first of the month to today. Collected is a
+  // running total, so the last point equals the collected figure on the board.
+  // Overdue rebuilds the past due balance on each date from the open invoices.
+  const monthSpan = Math.max(daysBetween(asOf, monthStart), 1);
+  const trendSteps = Math.min(4, monthSpan);
+  const trend: MoneyBoard['trend'] = [];
+  for (let index = 0; index <= trendSteps; index += 1) {
+    const date = addDays(monthStart, Math.round((monthSpan * index) / trendSteps));
+    trend.push({
+      label: formatShortDate(date),
+      collected: payments
+        .filter((payment) => inMonth(payment.date) && payment.date <= date)
+        .reduce((sum, payment) => sum + payment.amount, 0),
+      overdue: openInvoices
+        .filter((invoice) => daysBetween(date, invoice.dueDate) > 0)
+        .reduce((sum, invoice) => sum + invoice.amount, 0),
+    });
+  }
+
   const overdueInvoices = openInvoices
     .map((invoice) => ({
       invoice,
@@ -186,6 +205,7 @@ export function buildMoneyBoard(input: {
     overdue: { total: overdueTotal, count: overdueInvoices.length, oldestDays },
     aging,
     collectedByWeek,
+    trend,
     pnl: {
       revenue,
       revenueTotal,

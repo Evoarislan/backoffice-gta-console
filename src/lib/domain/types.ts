@@ -154,6 +154,8 @@ export interface MoneyBoard {
   aging: AgingBucket[];
   /** Payments this month, grouped into weeks of the month. */
   collectedByWeek: { label: string; total: number }[];
+  /** Running totals through the month, one point per checkpoint date. */
+  trend: { label: string; collected: number; overdue: number }[];
   pnl: {
     revenue: CategoryTotal<InvoiceCategory>[];
     revenueTotal: number;
