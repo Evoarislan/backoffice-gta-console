@@ -37,21 +37,15 @@ export const OUTCOME_LABEL: Record<VoiceOutcome, string> = {
 
 export function openingLine(ctx: VoiceContext): string {
   return (
-    `Hi, is this ${ctx.contactFirstName}? I'm an AI assistant calling on behalf of ` +
-    `${ctx.companyName}. ${ctx.ownerFirstName} asked me to check in about invoice ` +
-    `${ctx.invoiceNumber} for ${ctx.amountLabel}, from ${ctx.issuedLabel}. ` +
-    `Is now an okay time for a quick one-minute check-in?`
+    `Hi ${ctx.contactFirstName}, ${ctx.companyName}'s AI assistant here. ` +
+    `Quick check on invoice ${ctx.invoiceNumber}, ${ctx.amountLabel}. Got a minute?`
   );
 }
 
 export function optionsLine(ctx: VoiceContext): string {
   return (
-    `Thanks. Three easy options. One, I can text you a secure payment link right after ` +
-    `this call, and you pay ${ctx.companyName} directly. I never take card details. ` +
-    `Two, tell me a date that works and I'll note it for ${ctx.ownerFirstName}. ` +
-    `Three, if something looks wrong, say so and I'll flag it straight to ` +
-    `${ctx.ownerFirstName} today. Nothing further happens until they review it. ` +
-    `Which works best?`
+    `Want me to text a payment link, note a date that works, ` +
+    `or flag it to ${ctx.ownerFirstName} if something looks off?`
   );
 }
 
@@ -59,37 +53,27 @@ export function outcomeLine(ctx: VoiceContext, outcome: VoiceOutcome, promiseDat
   switch (outcome) {
     case 'pay-link-sent':
       return (
-        `Perfect. The payment link text goes out right after this call. ` +
-        `Thanks, ${ctx.contactFirstName}. You'll get a short summary text, and ` +
-        `${ctx.ownerFirstName} sees exactly what we agreed. Bye for now.`
+        `Done, link's on its way by text. Thanks ${ctx.contactFirstName}, bye.`
       );
     case 'promise-date':
       return (
-        `Noted${promiseDate ? ` for ${promiseDate}` : ''}. I'll pass that to ` +
-        `${ctx.ownerFirstName}, who approves everything before anything else goes out. ` +
-        `Thanks, ${ctx.contactFirstName}. Bye for now.`
+        `Noted${promiseDate ? ` for ${promiseDate}` : ''}. I'll let ${ctx.ownerFirstName} know. Thanks, bye.`
       );
     case 'dispute':
       return (
-        `Understood, thank you for telling me. I've flagged it straight to ` +
-        `${ctx.ownerFirstName} today, and nothing further happens until they review it. ` +
-        `Bye for now.`
+        `Got it. I'll flag it to ${ctx.ownerFirstName} today. Thanks for telling me, bye.`
       );
     case 'do-not-call':
       return (
-        `Of course. I've logged that, and you will not get automated calls from ` +
-        `${ctx.companyName} again. Sorry for the interruption. Bye for now.`
+        `Of course, logged. Sorry to bother you, bye.`
       );
     case 'wrong-number':
       return (
-        `Sorry about that. I have not shared any details, and I'll note this number ` +
-        `as wrong for ${ctx.ownerFirstName}. Bye for now.`
+        `Sorry about that, wrong number noted. Bye.`
       );
     case 'voicemail':
       return (
-        `Hi, this is an AI assistant calling on behalf of ${ctx.companyName}. ` +
-        `${ctx.ownerFirstName} asked me to check in about a recent invoice. ` +
-        `Please call back at ${ctx.callbackNumber}. Thanks, bye for now.`
+        `Hi, ${ctx.companyName}'s AI assistant. Please call ${ctx.ownerFirstName} back at ${ctx.callbackNumber} about a recent invoice. Thanks.`
       );
   }
 }
@@ -156,9 +140,7 @@ export function relayReply(ctx: VoiceContext, heard: string): { text: string; ou
   if (/(robot|ai|machine|real person|human)/.test(said)) {
     return {
       text:
-        `Yes, plainly: I'm an AI assistant calling on behalf of ${ctx.companyName}, ` +
-        `and ${ctx.ownerFirstName} approved this call. I can also ask ` +
-        `${ctx.ownerFirstName} to call you back personally. Which would you prefer?`,
+`Yep, AI assistant for ${ctx.companyName}. Want ${ctx.ownerFirstName} to call you instead?`,
       outcome: null,
     };
   }
@@ -170,9 +152,7 @@ export function relayReply(ctx: VoiceContext, heard: string): { text: string; ou
   }
   return {
     text:
-      `Sorry, I want to make sure I get this right. You can say: text me the payment ` +
-      `link, give me a date that works, or flag something that looks wrong for ` +
-      `${ctx.ownerFirstName} to review.`,
+`Sorry, say link, a date, or flag it. Which one?`,
     outcome: null,
   };
 }

@@ -103,12 +103,18 @@ export function VoiceConsole({
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     const voices = window.speechSynthesis.getVoices();
+    const natural = voices.filter((voice) =>
+      /natural|neural|google|premium|enhanced/i.test(voice.name),
+    );
     utterance.voice =
+      natural.find((voice) => voice.lang.toLowerCase() === 'en-ca') ??
+      natural.find((voice) => voice.lang.toLowerCase().startsWith('en')) ??
       voices.find((voice) => voice.lang.toLowerCase() === 'en-ca') ??
       voices.find((voice) => voice.lang.toLowerCase().startsWith('en')) ??
       null;
     utterance.lang = utterance.voice?.lang ?? 'en-CA';
-    utterance.rate = 0.98;
+    utterance.rate = 1.04;
+    utterance.pitch = 0.96;
     window.speechSynthesis.speak(utterance);
   }
 
