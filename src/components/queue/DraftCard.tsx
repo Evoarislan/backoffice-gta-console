@@ -7,6 +7,7 @@ import {
   channelFor,
 } from '@/lib/domain/queue';
 import { formatCad, plural } from '@/lib/format';
+import { draftTierRationale, tierForQueueChannel } from '@/lib/channels/strategy';
 
 const STATUS_LABEL: Record<ChaseStatus, string> = {
   drafted: 'Waiting for you',
@@ -55,6 +56,7 @@ export function DraftCard({
         </div>
         <div className="draft-tags">
           <span className={`pill channel-tag channel-${channel}`}>{channelLabel}</span>
+          <span className="pill rung-tag">{tierForQueueChannel(channel).tier} tier</span>
           <span className="pill rung-tag">Rung {draft.rung}</span>
           <span className="draft-rung-name">{RUNG_LABEL[draft.rung]}</span>
           <span className={`status status-${draft.status}`}>{STATUS_LABEL[draft.status]}</span>
@@ -72,6 +74,9 @@ export function DraftCard({
           <p className="draft-channel-line">Script for {customer.contactName} at {customer.phone}</p>
         ) : null}
         <p className="draft-body">{draft.body}</p>
+        <p className="draft-channel-note">
+          {draftTierRationale({ channel, daysOverdue, amount: invoice.amount, customerName: customer.name })}
+        </p>
         <p className="draft-channel-note">
           {CHANNEL_NOTE[channel]}
           {channel === 'text'

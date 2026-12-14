@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/PageHeader';
 import { VoiceConsole, type VoiceTarget } from '@/components/voice/VoiceConsole';
+import { ChannelTierList } from '@/components/channels/ChannelStrategy';
 import { DEMO_COMPANY } from '@/lib/data/company';
 import { getDataset } from '@/lib/data/repo';
 import { daysBetween, formatDate, torontoToday } from '@/lib/date';
@@ -55,8 +56,10 @@ export default async function VoicePage() {
         ownerName={DEMO_COMPANY.ownerName}
       />
 
+      <ChannelTierList />
+
       <p className="table-note">
-        This version runs a simulated call in the browser with your device voice, so it
+        Full per-invoice channel plan at <a href="/channels">/channels</a>. This version runs a simulated call in the browser with your device voice, so it
         costs nothing and dials nobody. The Twilio-ready endpoints live at /api/voice/twiml and /api/voice/relay
         and use the same script. Live calling turns on only with promo credits and the
         owner approving each call.
