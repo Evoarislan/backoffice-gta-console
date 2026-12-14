@@ -22,11 +22,12 @@ import { createServer } from 'node:http';
 import { WebSocketServer } from 'ws';
 import {
   contextFrom,
+  createCallState,
   openingLine,
   optionsLine,
   outcomeRecord,
-  relayReply,
 } from './script.mjs';
+import { smartReply } from './llm.mjs';
 
 const PORT = Number(process.env.PORT ?? 8080);
 
@@ -38,22 +39,28 @@ function speak(ws, token) {
   send(ws, { type: 'text', token, last: true });
 }
 
-function finish(ws, ctx, reply) {
+function finish(ws, state, reply) {
   speak(ws, reply.text);
-  const record = outcomeRecord(ctx, reply.outcome);
+  const ctx = state.ctx;
+  const record = outcomeRecord(ctx, reply.outcome, reply.promiseDate, reply.detail);
   send(ws, {
     type: 'end',
     handoffData: JSON.stringify({
       outcome: reply.outcome,
+      promiseDate: reply.promiseDate ?? null,
       audit: record.audit,
       followUp: record.followUp,
       invoice: ctx.invoiceNumber,
       customer: ctx.customerName,
+      turns: state.turns.length,
+      interruptions: state.interruptions,
+      source: reply.source ?? 'scripted',
+      transcript: state.turns,
     }),
   });
 }
 
-export function handleMessage(ws, state, raw) {
+export async function handleMessage(ws, state, raw) {
   let message;
   try {
     message = JSON.parse(String(raw));
@@ -64,22 +71,24 @@ export function handleMessage(ws, state, raw) {
 
   switch (message.type) {
     case 'setup': {
-      state.ctx = contextFrom(message.customParameters ?? {});
+      Object.assign(state, createCallState(contextFrom(message.customParameters ?? {})));
       state.callSid = message.callSid ?? null;
       console.log(
         `[relay] setup call=${state.callSid ?? 'unknown'} invoice=${state.ctx.invoiceNumber}`,
       );
       // No welcomeGreeting in the TwiML on purpose: the server speaks the
       // opening and the call to action itself, in one turn.
-      speak(ws, `${openingLine(state.ctx)} ${optionsLine(state.ctx)}`);
+      const opening = `${openingLine(state.ctx)} ${optionsLine(state.ctx)}`;
+      state.turns.push({ speaker: 'agent', text: opening });
+      speak(ws, opening);
       break;
     }
     case 'prompt': {
       if (message.last === false) break; // partial transcript, wait
       const heard = message.voicePrompt ?? '';
       console.log(`[relay] prompt: ${JSON.stringify(heard)}`);
-      const reply = relayReply(state.ctx, heard);
-      if (reply.outcome) finish(ws, state.ctx, reply);
+      const reply = await smartReply(state.ctx, heard, state);
+      if (reply.outcome) finish(ws, state, reply);
       else speak(ws, reply.text);
       break;
     }
@@ -99,23 +108,26 @@ export function handleMessage(ws, state, raw) {
         );
         break;
       }
-      const reply = relayReply(state.ctx, heard);
-      if (reply.outcome) finish(ws, state.ctx, reply);
+      const reply = await smartReply(state.ctx, heard, state);
+      if (reply.outcome) finish(ws, state, reply);
       else speak(ws, reply.text);
       break;
     }
     case 'interrupt':
-      // Caller barged in. Stay quiet and let their prompt arrive; talking
-      // over them is how these calls go wrong.
+      // Caller barged in. Stay quiet, remember it, let their prompt arrive.
+      // Next reply acknowledges instead of restarting the script.
+      state.interruptions += 1;
+      state.interrupted = true;
+      state.lastHeardBeforeInterrupt = message.utteranceUntilInterrupt ?? '';
       console.log(
-        `[relay] interrupt after: ${JSON.stringify(message.utteranceUntilInterrupt ?? '')}`,
+        `[relay] interrupt #${state.interruptions} after: ${JSON.stringify(state.lastHeardBeforeInterrupt)}`,
       );
       break;
     case 'error':
       console.error(`[relay] error: ${message.description ?? 'unknown'}`);
-      finish(ws, state.ctx, {
+      finish(ws, state, {
         text: `Sorry, something went wrong on my side. ${state.ctx.ownerFirstName} will follow up personally. Bye for now.`,
-        outcome: 'dispute',
+        outcome: 'callback',
       });
       break;
     default:
@@ -142,8 +154,9 @@ export function startServer(port = PORT) {
 
   const wss = new WebSocketServer({ server: httpServer, path: '/relay' });
   wss.on('connection', (ws) => {
-    const state = { ctx: contextFrom({}), callSid: null };
-    ws.on('message', (raw) => handleMessage(ws, state, raw));
+    const state = { ...createCallState(contextFrom({})), callSid: null };
+    let queue = Promise.resolve();
+    ws.on('message', (raw) => { queue = queue.then(() => handleMessage(ws, state, raw)).catch((e) => console.error('[relay]', e.message)); });
     ws.on('close', () =>
       console.log(`[relay] closed call=${state.callSid ?? 'unknown'}`),
     );
