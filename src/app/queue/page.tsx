@@ -33,7 +33,7 @@ export default async function QueuePage() {
   return (
     <div className="page">
       <PageHeader
-        eyebrow="Queue"
+        eyebrow="Chase"
         title="Approval queue"
         lede="Chase messages the agent drafted and wants you to sign off. Each rung has its own channel: email, then a text message, then a phone call script. Approve or reject each one. Nothing sends or calls by itself."
         aside={

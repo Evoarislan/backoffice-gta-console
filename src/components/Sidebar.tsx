@@ -4,64 +4,86 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { Company } from '@/lib/domain/types';
 
-const NAV = [
-  { href: '/', label: 'Money' },
-  { href: '/queue', label: 'Queue' },
-  { href: '/clients', label: 'Clients' },
-  { href: '/crm', label: 'CRM' },
-  { href: '/pipeline', label: 'Pipeline' },
-  { href: '/reports', label: 'Reports' },
-];
+type NavItem = {
+  href: string;
+  label: string;
+  match: string[];
+  children?: { href: string; label: string }[];
+};
 
-const TOOLS = [
-  { href: '/voice', label: 'Voice Chaser' },
-  { href: '/finder', label: 'Client Finder' },
-  { href: '/capture', label: 'Capture' },
-  { href: '/roadmap', label: 'Roadmap' },
+const NAV: NavItem[] = [
+  { href: '/today', label: 'Today', match: ['/today'] },
+  {
+    href: '/money',
+    label: 'Money',
+    match: ['/money', '/capture'],
+    children: [{ href: '/capture', label: 'Capture invoice' }],
+  },
+  {
+    href: '/queue',
+    label: 'Chase',
+    match: ['/queue', '/voice', '/channels'],
+    children: [
+      { href: '/queue', label: 'Approval queue' },
+      { href: '/voice', label: 'Voice reminder' },
+      { href: '/channels', label: 'Channel sequence' },
+    ],
+  },
+  {
+    href: '/crm',
+    label: 'Clients',
+    match: ['/crm', '/clients', '/pipeline'],
+    children: [
+      { href: '/crm', label: 'Client records' },
+      { href: '/pipeline', label: 'Pipeline' },
+    ],
+  },
+  { href: '/finder', label: 'Find Clients', match: ['/finder'] },
+  { href: '/reports', label: 'Reports', match: ['/reports'] },
 ];
 
 export function Sidebar({ company }: { company: Company }) {
   const pathname = usePathname();
 
+  if (pathname === '/') return null;
+
   return (
     <aside className="sidebar">
       <div className="brand">
-        <span className="brand-name">BackOffice GTA</span>
-        <span className="brand-note">Operator console</span>
+        <Link href="/" className="brand-name brand-link">
+          BackOffice GTA
+        </Link>
+        <span className="brand-note">Owner console</span>
       </div>
 
-      <nav className="nav" aria-label="Main">
-        <span className="nav-label">Work</span>
+      <nav className="nav" aria-label="Owner">
         {NAV.map((item) => {
-          const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+          const active = item.match.some((prefix) => pathname.startsWith(prefix));
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="nav-link"
-              aria-current={active ? 'page' : undefined}
-            >
-              <span className="nav-dot" aria-hidden="true" />
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
-
-      <nav className="nav" aria-label="Tools">
-        <span className="nav-label">Tools</span>
-        {TOOLS.map((item) => {
-          const active = pathname.startsWith(item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="nav-link"
-              aria-current={active ? 'page' : undefined}
-            >
-              <span className="nav-dot" aria-hidden="true" />
-              {item.label}
-            </Link>
+            <div key={item.label} className="nav-group">
+              <Link
+                href={item.href}
+                className="nav-link"
+                aria-current={active ? 'page' : undefined}
+              >
+                <span className="nav-dot" aria-hidden="true" />
+                {item.label}
+              </Link>
+              {active && item.children ? (
+                <div className="nav-sub">
+                  {item.children.map((child) => (
+                    <Link
+                      key={child.href}
+                      href={child.href}
+                      className="nav-sublink"
+                      aria-current={pathname === child.href ? 'page' : undefined}
+                    >
+                      {child.label}
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
+            </div>
           );
         })}
       </nav>
@@ -72,6 +94,12 @@ export function Sidebar({ company }: { company: Company }) {
         <span className="demo-meta">
           {company.city} · {company.trade}
         </span>
+        <Link href="/roadmap" className="sidebar-roadmap">
+          Roadmap
+        </Link>
+        <Link href="/" className="sidebar-roadmap">
+          Sales page
+        </Link>
       </div>
     </aside>
   );

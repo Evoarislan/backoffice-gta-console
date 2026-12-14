@@ -25,7 +25,7 @@ export default async function ChannelsPage() {
   return (
     <div className="page">
       <PageHeader
-        eyebrow="Channels"
+        eyebrow="Chase · Channels"
         title="Right channel, right day"
         lede="The product is built around response data: email the invoice, text the pay link, voice call at day 21 to 45. Every recommendation below is per invoice, by age, amount, and customer type. Owner approves every send and call."
         aside={<><span className="chip">Demo company</span><span>As of {formatDate(asOf)}</span></>}

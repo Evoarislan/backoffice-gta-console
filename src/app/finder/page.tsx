@@ -8,7 +8,7 @@ export default function FinderPage() {
   return (
     <div className="page">
       <PageHeader
-        eyebrow="Client Finder"
+        eyebrow="Find Clients"
         title="The product finds its own clients"
         lede="Signals first, pitch second, owner approval always. Hiring a bookkeeper, billing complaints in reviews, crew growth, and Jobber or QuickBooks mentions point to one pain: invoices nobody has time to chase."
         aside={<span className="chip">Demo prospects</span>}

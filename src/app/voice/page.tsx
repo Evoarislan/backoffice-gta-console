@@ -39,7 +39,7 @@ export default async function VoicePage() {
   return (
     <div className="page">
       <PageHeader
-        eyebrow="Voice Chaser"
+        eyebrow="Chase · Voice"
         title="A reminder with a call to action"
         lede="Not a sales call and not booking another call. One short reminder that ends in action: pay link by text, a promised date, or a dispute flagged to the owner. Owner approves every call, no money taken on it."
         aside={

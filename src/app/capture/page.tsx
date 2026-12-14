@@ -10,7 +10,7 @@ export default function CapturePage() {
   return (
     <div className="page">
       <PageHeader
-        eyebrow="Capture"
+        eyebrow="Money · Capture"
         title="Photo invoice capture"
         lede="Photograph a paper invoice, check the details on the paper, and save a clean entry. You confirm every field. Nothing is read from the photo automatically."
         aside={

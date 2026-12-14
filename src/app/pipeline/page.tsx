@@ -21,7 +21,7 @@ export default async function PipelinePage() {
   return (
     <div className="page">
       <PageHeader
-        eyebrow="Pipeline"
+        eyebrow="Clients · Pipeline"
         title="Job pipeline"
         lede={`Leads, quotes and booked work at ${DEMO_COMPANY.name}, with money that is done but not yet invoiced.`}
         aside={

@@ -21,7 +21,7 @@ export default async function CrmPage() {
   return (
     <div className="page">
       <PageHeader
-        eyebrow="CRM"
+        eyebrow="Clients"
         title="Customers"
         lede={`Every customer at ${DEMO_COMPANY.name}: what they owe, when you last spoke and what comes next.`}
         aside={
