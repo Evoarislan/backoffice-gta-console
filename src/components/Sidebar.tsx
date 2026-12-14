@@ -15,6 +15,7 @@ const NAV = [
 
 const TOOLS = [
   { href: '/voice', label: 'Voice Chaser' },
+  { href: '/finder', label: 'Client Finder' },
   { href: '/capture', label: 'Capture' },
   { href: '/roadmap', label: 'Roadmap' },
 ];
