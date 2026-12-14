@@ -38,8 +38,8 @@ export default async function VoicePage() {
     <div className="page">
       <PageHeader
         eyebrow="Voice Chaser"
-        title="Owner-approved reminder calls"
-        lede="Pick an overdue invoice, approve the call, and hear exactly what the customer hears. The AI assistant says who it is, offers a pay link by text, a promise date, or a dispute for the owner to review. No money is taken on the call."
+        title="A reminder with a call to action"
+        lede="Not a sales call and not booking another call. One short reminder that ends in action: pay link by text, a promised date, or a dispute flagged to the owner. Owner approves every call, no money taken on it."
         aside={
           <>
             <span className="chip">Demo company</span>

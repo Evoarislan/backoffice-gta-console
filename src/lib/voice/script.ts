@@ -2,7 +2,8 @@
  * Voice Chaser script and state machine, shared by the simulated call in
  * the console and the Twilio Conversation Relay stubs.
  *
- * Positioning is locked: owner-approved payment reminders on behalf of the
+ * Positioning: a reminder with a call to action. Owner-approved payment
+ * reminders on behalf of the
  * business. The agent says it is an AI assistant in the first two
  * sentences, never takes card details, and never threatens anything.
  */
@@ -38,7 +39,7 @@ export const OUTCOME_LABEL: Record<VoiceOutcome, string> = {
 export function openingLine(ctx: VoiceContext): string {
   return (
     `Hi ${ctx.contactFirstName}, ${ctx.companyName}'s AI assistant here. ` +
-    `Quick check on invoice ${ctx.invoiceNumber}, ${ctx.amountLabel}. Got a minute?`
+    `Friendly reminder on invoice ${ctx.invoiceNumber}, ${ctx.amountLabel}. Got a minute?`
   );
 }
 
