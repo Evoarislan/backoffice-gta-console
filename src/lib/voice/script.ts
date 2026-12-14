@@ -41,14 +41,15 @@ export function openingLine(ctx: VoiceContext): string {
   return (
     `Hi ${ctx.contactFirstName}, ${ctx.companyName}'s AI assistant here. ` +
     `Friendly reminder: invoice ${ctx.invoiceNumber} for ${ctx.amountLabel} ` +
-    `hasn't been paid yet, ${ctx.dueStatusLabel}. Got a minute?`
+    `hasn't been paid yet, ${ctx.dueStatusLabel}. ` +
+    `An overdue notice with a payment link has been sent to your email and texted to you.`
   );
 }
 
 export function optionsLine(ctx: VoiceContext): string {
   return (
-    `Want me to text a payment link, note a date that works, ` +
-    `or flag it to ${ctx.ownerFirstName} if something looks off?`
+    `You can pay from that link, tell me a date that works, ` +
+    `or flag it to ${ctx.ownerFirstName} if something looks off.`
   );
 }
 
@@ -56,7 +57,7 @@ export function outcomeLine(ctx: VoiceContext, outcome: VoiceOutcome, promiseDat
   switch (outcome) {
     case 'pay-link-sent':
       return (
-        `Done, link's on its way by text. Thanks ${ctx.contactFirstName}, bye.`
+        `Great, the link is already in your email and texts. Thanks ${ctx.contactFirstName}, bye.`
       );
     case 'promise-date':
       return (
