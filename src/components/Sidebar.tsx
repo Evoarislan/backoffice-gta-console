@@ -14,6 +14,7 @@ const NAV = [
 ];
 
 const TOOLS = [
+  { href: '/voice', label: 'Voice Chaser' },
   { href: '/capture', label: 'Capture' },
   { href: '/roadmap', label: 'Roadmap' },
 ];

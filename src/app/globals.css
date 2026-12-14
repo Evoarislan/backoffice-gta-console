@@ -2718,3 +2718,174 @@ tbody tr:hover {
   }
 }
 
+
+/* ---------- voice chaser ---------- */
+
+.voice-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 14px;
+  margin-bottom: 14px;
+  align-items: start;
+}
+
+.voice-pick {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.voice-pick .input {
+  width: 100%;
+}
+
+.voice-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 16px;
+  margin: 0;
+  width: 100%;
+}
+
+.voice-facts dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.voice-facts dd {
+  margin: 1px 0 0;
+  font-weight: 600;
+}
+
+.voice-transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+.voice-empty {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.voice-turn {
+  max-width: 88%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  line-height: 1.5;
+}
+
+.voice-turn p {
+  margin: 0;
+}
+
+.voice-turn.is-agent {
+  align-self: flex-start;
+  background: var(--good-soft);
+  border: 1px solid #cfe0d7;
+  border-bottom-left-radius: 4px;
+}
+
+.voice-turn.is-customer {
+  align-self: flex-end;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-bottom-right-radius: 4px;
+}
+
+.voice-turn.is-system {
+  align-self: center;
+  max-width: 100%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  padding: 2px 8px;
+}
+
+.voice-who {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.voice-turn.is-system .voice-who {
+  display: none;
+}
+
+.voice-replies {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 18px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.voice-date {
+  width: auto;
+}
+
+.voice-audit {
+  margin-bottom: 18px;
+}
+
+.voice-audit-empty {
+  padding: 16px 18px 18px;
+}
+
+.voice-audit-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.voice-audit-list li {
+  padding: 13px 18px;
+  border-top: 1px solid var(--line);
+  line-height: 1.55;
+}
+
+.voice-audit-list li:first-child {
+  border-top: none;
+}
+
+.voice-audit-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.voice-audit-at {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.voice-followup {
+  color: var(--ink-2);
+  font-size: 12.5px;
+  margin-top: 3px;
+}
+
+@media (max-width: 860px) {
+  .voice-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .voice-turn {
+    max-width: 96%;
+  }
+}
