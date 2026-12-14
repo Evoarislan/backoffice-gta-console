@@ -38,6 +38,7 @@ function contextFrom(params: Record<string, string> = {}): VoiceContext {
     invoiceNumber: params.invoice ?? 'on file',
     amountLabel: params.amount ?? 'the amount on the invoice',
     issuedLabel: params.issued ?? 'recently',
+    dueStatusLabel: params.dueStatus ?? "it's overdue",
     callbackNumber: process.env.TWILIO_NUMBER ?? 'the number on your invoice',
   };
 }

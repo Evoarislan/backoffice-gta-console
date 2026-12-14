@@ -32,6 +32,7 @@ function contextFrom(params: URLSearchParams): VoiceContext {
     invoiceNumber: params.get('invoice') ?? 'on file',
     amountLabel: params.get('amount') ?? 'the amount on the invoice',
     issuedLabel: params.get('issued') ?? 'recently',
+    dueStatusLabel: params.get('dueStatus') ?? "it's overdue",
     callbackNumber: process.env.TWILIO_NUMBER ?? 'the number on your invoice',
   };
 }

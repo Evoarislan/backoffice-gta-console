@@ -24,6 +24,7 @@ export interface VoiceContext {
   invoiceNumber: string;
   amountLabel: string;
   issuedLabel: string;
+  dueStatusLabel: string;
   callbackNumber: string;
 }
 
@@ -39,7 +40,8 @@ export const OUTCOME_LABEL: Record<VoiceOutcome, string> = {
 export function openingLine(ctx: VoiceContext): string {
   return (
     `Hi ${ctx.contactFirstName}, ${ctx.companyName}'s AI assistant here. ` +
-    `Friendly reminder on invoice ${ctx.invoiceNumber}, ${ctx.amountLabel}. Got a minute?`
+    `Friendly reminder: invoice ${ctx.invoiceNumber} for ${ctx.amountLabel} ` +
+    `hasn't been paid yet, ${ctx.dueStatusLabel}. Got a minute?`
   );
 }
 

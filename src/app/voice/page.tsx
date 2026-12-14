@@ -30,6 +30,7 @@ export default async function VoicePage() {
           amount: invoice.amount,
           daysOverdue: daysBetween(asOf, invoice.dueDate),
           issuedLabel: formatDate(invoice.issuedDate),
+          dueLabel: formatDate(invoice.dueDate),
         },
       ];
     });

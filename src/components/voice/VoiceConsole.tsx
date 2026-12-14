@@ -22,6 +22,7 @@ export interface VoiceTarget {
   amount: number;
   daysOverdue: number;
   issuedLabel: string;
+  dueLabel: string;
 }
 
 interface Turn {
@@ -95,6 +96,12 @@ export function VoiceConsole({
     invoiceNumber: target.invoiceNumber,
     amountLabel: formatCad(target.amount),
     issuedLabel: target.issuedLabel,
+    dueStatusLabel:
+      target.daysOverdue > 0
+        ? `it's ${target.daysOverdue} days overdue`
+        : target.daysOverdue === 0
+          ? `it's due today`
+          : `it's due ${target.dueLabel}`,
     callbackNumber: 'the number on your invoice',
   };
 
