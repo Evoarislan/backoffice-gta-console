@@ -55,8 +55,8 @@ export default async function VoicePage() {
       />
 
       <p className="table-note">
-        This version runs a simulated call in the browser, so it costs nothing and dials
-        nobody. The Twilio-ready endpoints live at /api/voice/twiml and /api/voice/relay
+        This version runs a simulated call in the browser with your device voice, so it
+        costs nothing and dials nobody. The Twilio-ready endpoints live at /api/voice/twiml and /api/voice/relay
         and use the same script. Live calling turns on only with promo credits and the
         owner approving each call.
       </p>

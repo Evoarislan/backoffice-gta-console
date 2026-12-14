@@ -62,6 +62,7 @@ export function VoiceConsole({
   const [outcome, setOutcome] = useState<VoiceOutcome | null>(null);
   const [promiseDate, setPromiseDate] = useState('');
   const [audit, setAudit] = useState<AuditRow[]>([]);
+  const [soundOn, setSoundOn] = useState(true);
   const transcriptRef = useRef<HTMLDivElement>(null);
 
   const target = useMemo(
@@ -82,6 +83,8 @@ export function VoiceConsole({
     transcriptRef.current?.scrollTo({ top: transcriptRef.current.scrollHeight });
   }, [turns]);
 
+  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+
   if (!target) return null;
 
   const ctx: VoiceContext = {
@@ -95,7 +98,27 @@ export function VoiceConsole({
     callbackNumber: 'the number on your invoice',
   };
 
+  function speak(text: string) {
+    if (!soundOn || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    const voices = window.speechSynthesis.getVoices();
+    utterance.voice =
+      voices.find((voice) => voice.lang.toLowerCase() === 'en-ca') ??
+      voices.find((voice) => voice.lang.toLowerCase().startsWith('en')) ??
+      null;
+    utterance.lang = utterance.voice?.lang ?? 'en-CA';
+    utterance.rate = 0.98;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function toggleSound() {
+    if (soundOn) window.speechSynthesis?.cancel();
+    setSoundOn((current) => !current);
+  }
+
   function reset(nextId?: string) {
+    window.speechSynthesis?.cancel();
     if (nextId) setSelectedId(nextId);
     setStage('pick');
     setTurns([]);
@@ -114,22 +137,26 @@ export function VoiceConsole({
   }
 
   function startCall() {
+    const line = openingLine(ctx);
+    speak(line);
     setStage('opening');
     setTurns((prev) => [
       ...prev,
       { speaker: 'system', text: `Dialing ${target.contactName} at ${target.phone} (simulated).` },
-      { speaker: 'agent', text: openingLine(ctx) },
+      { speaker: 'agent', text: line },
     ]);
   }
 
   function finish(next: VoiceOutcome, customerSaid: string, dateLabel?: string) {
     const record = outcomeRecord(ctx, next, dateLabel);
+    const line = outcomeLine(ctx, next, dateLabel);
+    speak(line);
     setOutcome(next);
     setStage('done');
     setTurns((prev) => [
       ...prev,
       { speaker: 'customer', text: customerSaid },
-      { speaker: 'agent', text: outcomeLine(ctx, next, dateLabel) },
+      { speaker: 'agent', text: line },
       { speaker: 'system', text: `Outcome logged: ${OUTCOME_LABEL[next]}. CRM follow-up note saved.` },
     ]);
 
@@ -156,11 +183,13 @@ export function VoiceConsole({
   }
 
   function customerContinues() {
+    const line = optionsLine(ctx);
+    speak(line);
     setStage('options');
     setTurns((prev) => [
       ...prev,
       { speaker: 'customer', text: 'Yes, go ahead.' },
-      { speaker: 'agent', text: optionsLine(ctx) },
+      { speaker: 'agent', text: line },
     ]);
   }
 
@@ -226,6 +255,9 @@ export function VoiceConsole({
               </p>
             </div>
             <span className="chip">{stage === 'done' ? 'Logged' : 'Simulated live'}</span>
+            <button type="button" className="btn btn-quiet" onClick={toggleSound} aria-pressed={soundOn}>
+              {soundOn ? 'Sound on' : 'Sound off'}
+            </button>
           </div>
 
           <div className="voice-transcript" ref={transcriptRef} aria-live="polite">
