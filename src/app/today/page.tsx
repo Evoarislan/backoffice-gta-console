@@ -33,10 +33,10 @@ export default async function TodayPage() {
       cta: 'Capture invoice',
     },
     {
-      href: '/finder',
-      title: 'New clients worth pitching',
-      body: 'Trades companies showing invoicing pain, pitch drafted, waiting on your approval.',
-      cta: 'Open Find Clients',
+      href: '/crm',
+      title: 'Clients who owe you',
+      body: 'Balances, health, last touch, and next follow-up for every client record.',
+      cta: 'Open Clients',
     },
   ];
 

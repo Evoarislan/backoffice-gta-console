@@ -38,7 +38,6 @@ const NAV: NavItem[] = [
       { href: '/pipeline', label: 'Pipeline' },
     ],
   },
-  { href: '/finder', label: 'Find Clients', match: ['/finder'] },
   { href: '/reports', label: 'Reports', match: ['/reports'] },
 ];
 

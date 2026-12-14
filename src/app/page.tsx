@@ -38,8 +38,8 @@ const FEATURES = [
     cta: 'See the channel playbook',
   },
   {
-    title: 'Finds its own clients',
-    body: 'The Client Finder spots GTA trades companies showing invoicing pain: hiring a bookkeeper, billing complaints in reviews, a growing crew. It drafts the pitch. You approve before anything sends.',
+    title: 'Our client-acquisition engine',
+    body: 'Client Finder is how we sell BackOffice GTA, not a screen owners use. It spots GTA trades companies showing invoicing pain, drafts the pitch, and nothing sends without approval on our side.',
     href: '/finder',
     cta: 'See Client Finder',
   },
@@ -78,7 +78,7 @@ export default function LandingPage() {
         <div className="hero-stats" aria-label="Demo company figures">
           <div>
             <strong>$38,450</strong>
-            <span>overdue across 14 invoices at the demo company</span>
+            <span>overdue across 14 invoices in the demo data</span>
           </div>
           <div>
             <strong>97 days</strong>
@@ -86,7 +86,7 @@ export default function LandingPage() {
           </div>
           <div>
             <strong>$52,300</strong>
-            <span>collected this month once the ladder runs</span>
+            <span>collected this month in the demo data</span>
           </div>
         </div>
       </section>
