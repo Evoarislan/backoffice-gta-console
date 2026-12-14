@@ -69,6 +69,8 @@ async function handle(request: Request): Promise<Response> {
     `      <Parameter name="invoice" value="${escapeXml(ctx.invoiceNumber)}" />`,
     `      <Parameter name="amount" value="${escapeXml(ctx.amountLabel)}" />`,
     `      <Parameter name="issued" value="${escapeXml(ctx.issuedLabel)}" />`,
+    `      <Parameter name="dueStatus" value="${escapeXml(ctx.dueStatusLabel)}" />`,
+    `      <Parameter name="callback" value="${escapeXml(ctx.callbackNumber)}" />`,
     '    </ConversationRelay>',
     '  </Connect>',
     '</Response>',
