@@ -68,9 +68,9 @@ function handleMessage(
   switch (message.type) {
     case 'setup': {
       Object.assign(state, newState(message.customParameters ?? {}));
+      // TwiML welcomeGreeting already spoke the opening; record, don't repeat.
       const opening = `${openingLine(state.ctx)} ${optionsLine(state.ctx)}`;
       state.turns.push({ speaker: 'agent', text: opening });
-      speak(opening);
       break;
     }
     case 'prompt': {

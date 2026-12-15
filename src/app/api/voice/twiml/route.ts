@@ -1,5 +1,5 @@
 import { DEMO_COMPANY } from '@/lib/data/company';
-import { openingLine, type VoiceContext } from '@/lib/voice/script';
+import { openingLine, optionsLine, type VoiceContext } from '@/lib/voice/script';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,8 +60,10 @@ async function handle(request: Request): Promise<Response> {
   const twiml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<Response>',
-    '  <Connect>',
-    `    <ConversationRelay url="${escapeXml(relayUrl)}" welcomeGreeting="${escapeXml(openingLine(ctx))}" dtmfDetection="true" interruptible="speech">`,
+    `  <Connect action="${escapeXml(new URL('/api/voice/outcome', url).toString())}">`,
+    // welcomeGreeting carries the full opening so Twilio speaks instantly;
+    // the relay setup handler records it but does not repeat it.
+    `    <ConversationRelay url="${escapeXml(relayUrl)}" welcomeGreeting="${escapeXml(`${openingLine(ctx)} ${optionsLine(ctx)}`)}" welcomeGreetingInterruptible="any" language="en-US" ttsProvider="Google" voice="en-US-Chirp3-HD-Aoede" transcriptionProvider="Google" speechModel="telephony" dtmfDetection="true" interruptible="speech" hints="payment link, promise date, dispute, already paid">`,
     `      <Parameter name="company" value="${escapeXml(ctx.companyName)}" />`,
     `      <Parameter name="owner" value="${escapeXml(ctx.ownerFirstName)}" />`,
     `      <Parameter name="contact" value="${escapeXml(ctx.contactFirstName)}" />`,
