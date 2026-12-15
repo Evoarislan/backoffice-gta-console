@@ -10,9 +10,11 @@
     "db:seed": "tsx scripts/seed-db.ts"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.1",
     "next": "16.5.1",
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "ws": "^8.23.2"
   },
   "devDependencies": {
     "@opennextjs/cloudflare": "1.20.12",
@@ -20,6 +22,7 @@
     "@types/pg": "^8.11.10",
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.2",
+    "@types/ws": "^8.18.2",
     "pg": "^8.13.1",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",

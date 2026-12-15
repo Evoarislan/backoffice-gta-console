@@ -1,32 +1,44 @@
+import { upgradeWebSocket } from '@vercel/functions';
+import type { WebSocket } from 'ws';
 import { DEMO_COMPANY } from '@/lib/data/company';
 import {
   openingLine,
+  optionsLine,
   outcomeRecord,
   relayReply,
   type VoiceContext,
+  type VoiceOutcome,
 } from '@/lib/voice/script';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 300;
 
 /**
- * Conversation Relay message stub.
+ * Twilio Conversation Relay websocket endpoint, hosted on Vercel Functions.
  *
- * Real Conversation Relay talks over a websocket. This HTTP endpoint accepts
- * the same JSON message shapes (setup, prompt, dtmf, interrupt, error) and
- * returns the same JSON reply shape ({ type: "text", token, last }), so the
- * script and guardrails can be tested today with zero spend. The websocket
- * bridge added with promo credits forwards messages here unchanged.
+ * Twilio connects to wss://HOST/api/voice/relay and exchanges JSON:
+ *   in : setup / prompt / dtmf / interrupt / error
+ *   out: { type: "text", token, last } and { type: "end", handoffData }
  *
- * No credentials are read, no external service is called, and an outcome is
- * reported back in the reply instead of being written anywhere silently.
+ * Plain GET returns health JSON. POST accepts the same message shapes over
+ * HTTP for testing. No credentials are read and nothing is dialed here.
  */
 
 interface RelayMessage {
   type?: string;
   voicePrompt?: string;
   digit?: string;
+  last?: boolean;
+  utteranceUntilInterrupt?: string;
   customParameters?: Record<string, string>;
   [key: string]: unknown;
+}
+
+interface CallState {
+  ctx: VoiceContext;
+  turns: { speaker: string; text: string }[];
+  interruptions: number;
+  interrupted: boolean;
 }
 
 function contextFrom(params: Record<string, string> = {}): VoiceContext {
@@ -39,12 +51,127 @@ function contextFrom(params: Record<string, string> = {}): VoiceContext {
     amountLabel: params.amount ?? 'the amount on the invoice',
     issuedLabel: params.issued ?? 'recently',
     dueStatusLabel: params.dueStatus ?? "it's overdue",
-    callbackNumber: process.env.TWILIO_NUMBER ?? 'the number on your invoice',
+    callbackNumber: params.callback ?? process.env.TWILIO_NUMBER ?? 'the number on your invoice',
   };
 }
 
-function textReply(token: string, extra: Record<string, unknown> = {}): Response {
-  return Response.json({ type: 'text', token, last: true, ...extra });
+function newState(params: Record<string, string> = {}): CallState {
+  return { ctx: contextFrom(params), turns: [], interruptions: 0, interrupted: false };
+}
+
+function handleMessage(
+  state: CallState,
+  message: RelayMessage,
+  speak: (token: string) => void,
+  finish: (text: string, outcome: string) => void,
+): void {
+  switch (message.type) {
+    case 'setup': {
+      Object.assign(state, newState(message.customParameters ?? {}));
+      const opening = `${openingLine(state.ctx)} ${optionsLine(state.ctx)}`;
+      state.turns.push({ speaker: 'agent', text: opening });
+      speak(opening);
+      break;
+    }
+    case 'prompt': {
+      if (message.last === false) break;
+      const heard = message.voicePrompt ?? '';
+      state.turns.push({ speaker: 'customer', text: heard });
+      const reply = relayReply(state.ctx, heard);
+      const prefix = state.interrupted ? 'Got it. ' : '';
+      state.interrupted = false;
+      if (reply.outcome) finish(prefix + reply.text, reply.outcome);
+      else speak(prefix + reply.text);
+      break;
+    }
+    case 'dtmf': {
+      const heard =
+        message.digit === '1'
+          ? 'text me the payment link'
+          : message.digit === '3'
+            ? 'something looks wrong'
+            : message.digit === '0'
+              ? 'stop calling me'
+              : '';
+      if (!heard) {
+        speak('Press 1 for a payment link by text, 3 if something looks wrong, or 0 to stop automated calls.');
+        break;
+      }
+      const reply = relayReply(state.ctx, heard);
+      if (reply.outcome) finish(reply.text, reply.outcome);
+      else speak(reply.text);
+      break;
+    }
+    case 'interrupt':
+      // Caller barged in. Stay quiet, remember it, acknowledge next reply.
+      state.interruptions += 1;
+      state.interrupted = true;
+      break;
+    case 'error':
+      finish(
+        `Sorry, something went wrong on my side. ${state.ctx.ownerFirstName} will follow up personally. Bye for now.`,
+        'callback',
+      );
+      break;
+    default:
+      break;
+  }
+}
+
+export async function GET(request: Request): Promise<Response> {
+  const upgrade = request.headers.get('upgrade')?.toLowerCase();
+  if (upgrade !== 'websocket') {
+    return Response.json({
+      service: 'BackOffice GTA Voice Chaser relay',
+      websocket: 'wss://<host>/api/voice/relay',
+      accepts: ['setup', 'prompt', 'dtmf', 'interrupt', 'error'],
+      note: 'Twilio Conversation Relay connects here. Nothing is dialed by this endpoint.',
+    });
+  }
+
+  return upgradeWebSocket((ws: WebSocket) => {
+    const state = newState();
+    const send = (msg: Record<string, unknown>) => {
+      if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg));
+    };
+    const speak = (token: string) => {
+      state.turns.push({ speaker: 'agent', text: token });
+      send({ type: 'text', token, last: true });
+    };
+    const finish = (text: string, outcome: string) => {
+      speak(text);
+      const record =
+        outcome === 'callback'
+          ? {
+              audit: `Voice reminder call for invoice ${state.ctx.invoiceNumber} hit an error. Owner callback needed.`,
+              followUp: `Voice call: error on invoice ${state.ctx.invoiceNumber}. Owner to call back personally.`,
+            }
+          : outcomeRecord(state.ctx, outcome as VoiceOutcome);
+      send({
+        type: 'end',
+        handoffData: JSON.stringify({
+          outcome,
+          audit: record.audit,
+          followUp: record.followUp,
+          invoice: state.ctx.invoiceNumber,
+          customer: state.ctx.customerName,
+          turns: state.turns.length,
+          interruptions: state.interruptions,
+          transcript: state.turns,
+        }),
+      });
+    };
+
+    ws.on('message', (raw) => {
+      let message: RelayMessage;
+      try {
+        message = JSON.parse(String(raw)) as RelayMessage;
+      } catch {
+        return;
+      }
+      handleMessage(state, message, speak, finish);
+    });
+  });
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -57,66 +184,13 @@ export async function POST(request: Request): Promise<Response> {
       { status: 400 },
     );
   }
-
-  const ctx = contextFrom(message.customParameters);
-
-  switch (message.type) {
-    case 'setup':
-      return textReply(openingLine(ctx));
-    case 'prompt': {
-      const reply = relayReply(ctx, message.voicePrompt ?? '');
-      if (!reply.outcome) return textReply(reply.text);
-      const record = outcomeRecord(ctx, reply.outcome);
-      return textReply(reply.text, {
-        outcome: reply.outcome,
-        audit: record.audit,
-        followUp: record.followUp,
-        end: true,
-      });
-    }
-    case 'dtmf': {
-      const digit = message.digit ?? '';
-      const heard =
-        digit === '1'
-          ? 'text me the payment link'
-          : digit === '3'
-            ? 'something looks wrong'
-            : digit === '0'
-              ? 'stop calling me'
-              : '';
-      if (!heard) {
-        return textReply(
-          'Press 1 for a payment link by text, 3 if something looks wrong, or 0 to stop automated calls.',
-        );
-      }
-      const reply = relayReply(ctx, heard);
-      const record = reply.outcome ? outcomeRecord(ctx, reply.outcome) : null;
-      return textReply(reply.text, {
-        outcome: reply.outcome,
-        audit: record?.audit ?? null,
-        followUp: record?.followUp ?? null,
-        end: Boolean(reply.outcome),
-      });
-    }
-    case 'interrupt':
-      return textReply('Sorry, go ahead. I am listening.');
-    case 'error':
-      return textReply(
-        `Sorry, something went wrong on my side. ${ctx.ownerFirstName} will follow up personally. Bye for now.`,
-        { outcome: 'dispute', end: true },
-      );
-    default:
-      return Response.json(
-        { type: 'error', detail: `Unknown relay message type: ${String(message.type)}` },
-        { status: 400 },
-      );
-  }
-}
-
-export async function GET(): Promise<Response> {
-  return Response.json({
-    service: 'BackOffice GTA Voice Chaser relay stub',
-    accepts: ['setup', 'prompt', 'dtmf', 'interrupt', 'error'],
-    note: 'POST a Conversation Relay JSON message. No live call is placed.',
-  });
+  const state = newState(message.customParameters ?? {});
+  const out: Record<string, unknown>[] = [];
+  handleMessage(
+    state,
+    message,
+    (token) => out.push({ type: 'text', token, last: true }),
+    (text, outcome) => out.push({ type: 'text', token: text, last: true, outcome, end: true }),
+  );
+  return Response.json(out[0] ?? { type: 'text', token: '', last: true });
 }
