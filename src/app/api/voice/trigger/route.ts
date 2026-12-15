@@ -1,3 +1,5 @@
+import { resolveTwilioVoice } from '@/lib/voice/voices';
+
 export const dynamic = 'force-dynamic';
 
 /**
@@ -40,7 +42,7 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  let body: { phone?: string; code?: string; approved?: boolean } = {};
+  let body: { phone?: string; code?: string; approved?: boolean; voice?: string } = {};
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -60,10 +62,11 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
+  const voice = resolveTwilioVoice(body.voice ?? process.env.TWILIO_VOICE);
   const origin = new URL(request.url).origin;
   const twimlUrl =
     `${origin}/api/voice/twiml?contact=there&customer=your+company` +
-    `&invoice=NP-1001&amount=%246%2C850&dueStatus=it%27s+97+days+overdue`;
+    `&invoice=NP-1001&amount=%246%2C850&dueStatus=it%27s+97+days+overdue&voice=${voice.id}`;
   const form = new URLSearchParams({
     To: phone,
     From: process.env.TWILIO_NUMBER as string,
@@ -93,5 +96,5 @@ export async function POST(request: Request): Promise<Response> {
       { status: 502 },
     );
   }
-  return Response.json({ ok: true, callSid: data.sid, note: 'Call placed. Answer and try interrupting.' });
+  return Response.json({ ok: true, callSid: data.sid, voice: voice.id, note: 'Call placed. Answer and try interrupting.' });
 }

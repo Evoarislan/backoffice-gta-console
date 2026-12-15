@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { TWILIO_VOICE_OPTIONS, TWILIO_VOICE_STORAGE_KEY, resolveTwilioVoice } from '@/lib/voice/voices';
 
 export function JudgeTrigger() {
   const [enabled, setEnabled] = useState<boolean | null>(null);
@@ -8,8 +9,10 @@ export function JudgeTrigger() {
   const [code, setCode] = useState('');
   const [approved, setApproved] = useState(false);
   const [status, setStatus] = useState('');
+  const [voice, setVoice] = useState(resolveTwilioVoice(null));
 
   useEffect(() => {
+    try { setVoice(resolveTwilioVoice(window.localStorage.getItem(TWILIO_VOICE_STORAGE_KEY))); } catch {}
     fetch('/api/voice/trigger')
       .then((r) => r.json())
       .then((d) => setEnabled(Boolean(d.enabled)))
@@ -21,7 +24,7 @@ export function JudgeTrigger() {
     const res = await fetch('/api/voice/trigger', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone, code, approved }),
+      body: JSON.stringify({ phone, code, approved, voice: voice.id }),
     });
     const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; note?: string };
     setStatus(data.ok ? (data.note ?? 'Call placed.') : (data.error ?? 'Could not place call.'));
@@ -35,6 +38,7 @@ export function JudgeTrigger() {
         assistant, takes no payment on the call, and ends in one outcome: pay link,
         promise date, or dispute. Try interrupting it mid-sentence.
       </p>
+      <label>Voice <select value={voice.id} onChange={(e)=>{const v=resolveTwilioVoice(e.target.value); setVoice(v); try{window.localStorage.setItem(TWILIO_VOICE_STORAGE_KEY,v.id)}catch{}}}>{TWILIO_VOICE_OPTIONS.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
       {enabled === false && (
         <p className="chip" role="status">
           Live calling turns on once the demo number is purchased. The simulated call at /voice works today.

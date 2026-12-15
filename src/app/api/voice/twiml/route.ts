@@ -1,5 +1,6 @@
 import { DEMO_COMPANY } from '@/lib/data/company';
 import { openingLine, optionsLine, type VoiceContext } from '@/lib/voice/script';
+import { resolveTwilioVoice } from '@/lib/voice/voices';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +14,7 @@ export const dynamic = 'force-dynamic';
  * Env used later, none required today:
  *   TWILIO_NUMBER        the caller number bought with promo credits
  *   TWILIO_RELAY_WSS_URL public wss bridge that forwards to /api/voice/relay
+ *   TWILIO_VOICE         allowlisted voice id, ?voice= query wins, default Aoede
  */
 
 function escapeXml(value: string): string {
@@ -53,6 +55,7 @@ async function handle(request: Request): Promise<Response> {
   }
 
   const ctx = contextFrom(params);
+  const voice = resolveTwilioVoice(params.get('voice') ?? process.env.TWILIO_VOICE);
   const relayUrl =
     process.env.TWILIO_RELAY_WSS_URL ??
     `wss://${url.host}/api/voice/relay`;
@@ -63,7 +66,7 @@ async function handle(request: Request): Promise<Response> {
     `  <Connect action="${escapeXml(new URL('/api/voice/outcome', url).toString())}">`,
     // welcomeGreeting carries the full opening so Twilio speaks instantly;
     // the relay setup handler records it but does not repeat it.
-    `    <ConversationRelay url="${escapeXml(relayUrl)}" welcomeGreeting="${escapeXml(`${openingLine(ctx)} ${optionsLine(ctx)}`)}" welcomeGreetingInterruptible="any" language="en-US" ttsProvider="Google" voice="en-US-Chirp3-HD-Aoede" transcriptionProvider="Google" speechModel="telephony" dtmfDetection="true" interruptible="speech" hints="payment link, promise date, dispute, already paid">`,
+    `    <ConversationRelay url="${escapeXml(relayUrl)}" welcomeGreeting="${escapeXml(`${openingLine(ctx)} ${optionsLine(ctx)}`)}" welcomeGreetingInterruptible="any" language="en-US" ttsProvider="${voice.provider}" voice="${voice.twilioVoice}" transcriptionProvider="Google" speechModel="telephony" dtmfDetection="true" interruptible="speech" hints="payment link, promise date, dispute, already paid">`,
     `      <Parameter name="company" value="${escapeXml(ctx.companyName)}" />`,
     `      <Parameter name="owner" value="${escapeXml(ctx.ownerFirstName)}" />`,
     `      <Parameter name="contact" value="${escapeXml(ctx.contactFirstName)}" />`,
