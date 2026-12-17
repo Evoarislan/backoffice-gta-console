@@ -93,7 +93,7 @@ export function outcomeRecord(
     case 'pay-link-sent':
       return {
         audit: `Voice reminder call approved by ${ctx.ownerFirstName}, customer chose a payment link by email for ${base}.`,
-        followUp: `Voice call: pay link email queued for ${base}. Check for payment in 2 days.`,
+        followUp: `Voice call: pay link was emailed before the call for ${base}. Check for payment in 2 days.`,
       };
     case 'promise-date':
       return {

@@ -268,7 +268,7 @@ export function VoiceConsole({
             </dl>
             <p className="field-hint">
               Simulated call, demo data. No real call is placed, no money is taken on the
-              call, and the customer can choose a pay link by text, a promise date, or a
+              call, and the customer can choose a pay link by email, a promise date, or a
               dispute for {firstName(ownerName)} to review.
             </p>
             {stage === 'pick' ? (
@@ -353,7 +353,7 @@ export function VoiceConsole({
 
           {stage === 'options' ? (
             <div className="voice-replies">
-              <button type="button" className="btn btn-approve" onClick={() => finish('pay-link-sent', 'Text me the payment link.')}>Text me the pay link</button>
+              <button type="button" className="btn btn-approve" onClick={() => finish('pay-link-sent', 'Email me the payment link.')}>Email me the pay link</button>
               <button type="button" className="btn" onClick={() => setStage('promise')}>I will pay on a date</button>
               <button type="button" className="btn" onClick={() => finish('dispute', 'Something looks wrong on that invoice.')}>Something looks wrong</button>
               <button type="button" className="btn btn-quiet" onClick={() => finish('do-not-call', 'Stop calling me.')}>Stop calling me</button>

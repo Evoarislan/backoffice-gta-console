@@ -94,7 +94,7 @@ function handleMessage(
               ? 'stop calling me'
               : '';
       if (!heard) {
-        speak('Press 1 for a payment link by text, 3 if something looks wrong, or 0 to stop automated calls.');
+        speak('Press 1 for a payment link by email, 3 if something looks wrong, or 0 to stop automated calls.');
         break;
       }
       const reply = relayReply(state.ctx, heard);
