@@ -17,6 +17,25 @@ const REQUIRED = [
   'VOICE_TRIGGER_CODE',
 ] as const;
 
+// Guardrails (best-effort in-memory; resets on cold start): protects the
+// owner's verified caller ID and promo balance from code leakage.
+const MAX_CALLS_PER_DAY = 12;
+const MAX_CALLS_PER_NUMBER = 3;
+const MAX_WRONG_CODES = 5;
+const LOCKOUT_MS = 15 * 60 * 1000;
+type Guard = { day: string; total: number; perNumber: Map<string, number>; wrong: Map<string, { count: number; lockedUntil: number }> };
+const g = globalThis as unknown as { __voiceGuard?: Guard };
+function guard(): Guard {
+  const day = new Date().toISOString().slice(0, 10);
+  if (!g.__voiceGuard || g.__voiceGuard.day !== day) {
+    g.__voiceGuard = { day, total: 0, perNumber: new Map(), wrong: g.__voiceGuard?.wrong ?? new Map() };
+  }
+  return g.__voiceGuard;
+}
+function clientIp(request: Request): string {
+  return request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+}
+
 function missingEnv(): string[] {
   return REQUIRED.filter((name) => !process.env[name]);
 }
@@ -51,9 +70,18 @@ export async function POST(request: Request): Promise<Response> {
   if (!body.approved) {
     return Response.json({ ok: false, error: 'Owner approval required.' }, { status: 400 });
   }
+  const state = guard();
+  const ip = clientIp(request);
+  const wrong = state.wrong.get(ip);
+  if (wrong && wrong.lockedUntil > Date.now()) {
+    return Response.json({ ok: false, error: 'Too many wrong codes. Try again later.' }, { status: 429 });
+  }
   if (!body.code || body.code !== process.env.VOICE_TRIGGER_CODE) {
+    const count = (wrong?.count ?? 0) + 1;
+    state.wrong.set(ip, { count, lockedUntil: count >= MAX_WRONG_CODES ? Date.now() + LOCKOUT_MS : 0 });
     return Response.json({ ok: false, error: 'Invalid approval code.' }, { status: 403 });
   }
+  state.wrong.delete(ip);
   const phone = (body.phone ?? '').replace(/[\s()-]/g, '');
   if (!/^\+1\d{10}$/.test(phone)) {
     return Response.json(
@@ -62,6 +90,12 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
+  if (state.total >= MAX_CALLS_PER_DAY) {
+    return Response.json({ ok: false, error: 'Daily demo call limit reached.' }, { status: 429 });
+  }
+  if ((state.perNumber.get(phone) ?? 0) >= MAX_CALLS_PER_NUMBER) {
+    return Response.json({ ok: false, error: 'Demo call limit for this number reached.' }, { status: 429 });
+  }
   const voice = resolveTwilioVoice(body.voice ?? process.env.TWILIO_VOICE);
   const origin = new URL(request.url).origin;
   const twimlUrl =
@@ -74,6 +108,7 @@ export async function POST(request: Request): Promise<Response> {
     StatusCallback: `${origin}/api/voice/outcome`,
     StatusCallbackEvent: 'completed',
     Timeout: '25',
+    TimeLimit: '180',
   });
   const auth = Buffer.from(
     `${process.env.TWILIO_ACCOUNT_SID}:${process.env.TWILIO_AUTH_TOKEN}`,
@@ -96,5 +131,7 @@ export async function POST(request: Request): Promise<Response> {
       { status: 502 },
     );
   }
+  state.total += 1;
+  state.perNumber.set(phone, (state.perNumber.get(phone) ?? 0) + 1);
   return Response.json({ ok: true, callSid: data.sid, voice: voice.id, note: 'Call placed. Answer and try interrupting.' });
 }

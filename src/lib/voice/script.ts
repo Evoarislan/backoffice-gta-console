@@ -29,7 +29,7 @@ export interface VoiceContext {
 }
 
 export const OUTCOME_LABEL: Record<VoiceOutcome, string> = {
-  'pay-link-sent': 'Pay link by text',
+  'pay-link-sent': 'Pay link by email',
   'promise-date': 'Promise date noted',
   dispute: 'Dispute flagged to owner',
   'do-not-call': 'Do not call logged',
@@ -42,7 +42,7 @@ export function openingLine(ctx: VoiceContext): string {
     `Hi ${ctx.contactFirstName}, ${ctx.companyName}'s AI assistant here. ` +
     `Friendly reminder: invoice ${ctx.invoiceNumber} for ${ctx.amountLabel} ` +
     `hasn't been paid yet, ${ctx.dueStatusLabel}. ` +
-    `An overdue notice with a payment link has been sent to your email and texted to you.`
+    `An overdue notice with a payment link has been sent to your email.`
   );
 }
 
@@ -57,7 +57,7 @@ export function outcomeLine(ctx: VoiceContext, outcome: VoiceOutcome, promiseDat
   switch (outcome) {
     case 'pay-link-sent':
       return (
-        `Great, the link is already in your email and texts. Thanks ${ctx.contactFirstName}, bye.`
+        `Great, the link is already in your email. Thanks ${ctx.contactFirstName}, bye.`
       );
     case 'promise-date':
       return (
@@ -92,8 +92,8 @@ export function outcomeRecord(
   switch (outcome) {
     case 'pay-link-sent':
       return {
-        audit: `Voice reminder call approved by ${ctx.ownerFirstName}, customer chose a payment link by text for ${base}.`,
-        followUp: `Voice call: pay link text queued for ${base}. Check for payment in 2 days.`,
+        audit: `Voice reminder call approved by ${ctx.ownerFirstName}, customer chose a payment link by email for ${base}.`,
+        followUp: `Voice call: pay link email queued for ${base}. Check for payment in 2 days.`,
       };
     case 'promise-date':
       return {

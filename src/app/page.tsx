@@ -27,7 +27,7 @@ const STEPS = [
 const FEATURES = [
   {
     title: 'Voice reminder with a call to action',
-    body: 'The call itself is the reminder. It names the invoice, states how overdue it is, confirms the payment link was emailed and texted, then offers three outcomes: pay from the link, promise a date, or flag it to the owner. No money is taken on the call.',
+    body: 'The call itself is the reminder. It names the invoice, states how overdue it is, confirms the payment link was emailed, then offers three outcomes: pay from the link, promise a date, or flag it to the owner. No money is taken on the call.',
     href: '/voice',
     cta: 'Hear the demo call',
   },

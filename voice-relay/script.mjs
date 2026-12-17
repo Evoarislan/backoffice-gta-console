@@ -20,14 +20,14 @@ export function contextFrom(params = {}) {
   };
 }
 export function openingLine(ctx) {
-  return `Hi ${ctx.contactFirstName}, ${ctx.companyName}'s AI assistant here. Friendly reminder: invoice ${ctx.invoiceNumber} for ${ctx.amountLabel} hasn't been paid yet, ${ctx.dueStatusLabel}. An overdue notice with a payment link has been sent to your email and texted to you.`;
+  return `Hi ${ctx.contactFirstName}, ${ctx.companyName}'s AI assistant here. Friendly reminder: invoice ${ctx.invoiceNumber} for ${ctx.amountLabel} hasn't been paid yet, ${ctx.dueStatusLabel}. An overdue notice with a payment link has been sent to your email.`;
 }
 export function optionsLine(ctx) {
   return `You can pay from that link, tell me a date that works, or flag it to ${ctx.ownerFirstName} if something looks off.`;
 }
 export function outcomeLine(ctx, outcome, promiseDate, detail) {
   switch (outcome) {
-    case 'pay-link-sent': return `Great, the link is already in your email and texts. Thanks ${ctx.contactFirstName}, bye.`;
+    case 'pay-link-sent': return `Great, the link is already in your email. Thanks ${ctx.contactFirstName}, bye.`;
     case 'promise-date': return `Noted${promiseDate ? ` for ${promiseDate}` : ''}. I'll let ${ctx.ownerFirstName} know. Thanks, bye.`;
     case 'dispute': return detail ? `${detail} I'll flag it to ${ctx.ownerFirstName} today to check. Thanks for telling me, bye.` : `Got it. I'll flag it to ${ctx.ownerFirstName} today. Thanks for telling me, bye.`;
     case 'do-not-call': return 'Of course, logged. Sorry to bother you, bye.';
@@ -41,7 +41,7 @@ export function outcomeRecord(ctx, outcome, promiseDate, detail) {
   const base = `invoice ${ctx.invoiceNumber} (${ctx.amountLabel})`;
   const note = detail ? ` Caller said: ${detail}` : '';
   switch (outcome) {
-    case 'pay-link-sent': return { audit: `Voice reminder call approved by ${ctx.ownerFirstName}, customer chose a payment link by text for ${base}.${note}`, followUp: `Voice call: pay link text queued for ${base}. Check for payment in 2 days.` };
+    case 'pay-link-sent': return { audit: `Voice reminder call approved by ${ctx.ownerFirstName}, customer chose a payment link by email for ${base}.${note}`, followUp: `Voice call: pay link email queued for ${base}. Check for payment in 2 days.` };
     case 'promise-date': return { audit: `Voice reminder call approved by ${ctx.ownerFirstName}, customer promised payment${promiseDate ? ` by ${promiseDate}` : ''} for ${base}.${note} Draft follow-up needs owner approval on that date.`, followUp: `Voice call: promised payment${promiseDate ? ` by ${promiseDate}` : ''} for ${base}. Owner approves any follow-up.` };
     case 'dispute': return { audit: `Voice reminder call approved by ${ctx.ownerFirstName}, customer raised a dispute on ${base}.${note} Flagged to owner, nothing further sent.`, followUp: `Voice call: dispute on ${base}. Owner reviews before any contact.` };
     case 'do-not-call': return { audit: `Voice reminder call approved by ${ctx.ownerFirstName}, customer asked for no automated calls. Do-not-call logged for ${ctx.customerName}.`, followUp: `Voice call: do not call. No further automated contact for ${ctx.customerName}.` };
@@ -149,7 +149,7 @@ export function relayReply(ctx, heard, state) {
     return stay(optionsLine(ctx), 'options');
   }
   if (/(no|nope|can't|cannot|not now|don't know|unsure|maybe)/.test(s)) {
-    return stay(`No pressure. Link in your texts, a date, or I flag it to ${ctx.ownerFirstName}. Which is easiest?`, 'options');
+    return stay(`No pressure. Link in your email, a date, or I flag it to ${ctx.ownerFirstName}. Which is easiest?`, 'options');
   }
   // Graceful recovery, once with context, then close with callback.
   if ((state?.asked.recovery ?? 0) >= 1) return done('callback', 'Let me have a person follow up.');
