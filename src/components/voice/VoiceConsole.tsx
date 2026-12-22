@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatCad } from '@/lib/format';
+import { TWILIO_VOICE_OPTIONS, TWILIO_VOICE_STORAGE_KEY, resolveTwilioVoice } from '@/lib/voice/voices';
 import {
   OUTCOME_LABEL,
   openingLine,
@@ -43,7 +44,6 @@ type Stage = 'pick' | 'approved' | 'opening' | 'options' | 'promise' | 'done';
 
 const AUDIT_KEY = 'backoffice_voice_audit';
 const CRM_NOTE_KEY = 'backoffice_crm_notes';
-const VOICE_KEY = 'backoffice_voice_choice';
 
 function firstName(full: string): string {
   return full.replace(/^Dr\.\s+/, '').split(' ')[0] ?? full;
@@ -64,9 +64,7 @@ export function VoiceConsole({
   const [outcome, setOutcome] = useState<VoiceOutcome | null>(null);
   const [promiseDate, setPromiseDate] = useState('');
   const [audit, setAudit] = useState<AuditRow[]>([]);
-  const [soundOn, setSoundOn] = useState(true);
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
-  const [voiceURI, setVoiceURI] = useState('');
+  const [voice, setVoice] = useState(resolveTwilioVoice(null));
   const transcriptRef = useRef<HTMLDivElement>(null);
 
   const target = useMemo(
@@ -83,29 +81,11 @@ export function VoiceConsole({
     }
   }, []);
 
-  useEffect(() => {
-    if (!('speechSynthesis' in window)) return;
-    try {
-      const saved = window.localStorage.getItem(VOICE_KEY);
-      if (saved) setVoiceURI(saved);
-    } catch {}
-    const load = () => {
-      const english = window.speechSynthesis
-        .getVoices()
-        .filter((voice) => voice.lang.toLowerCase().startsWith('en'))
-        .sort((a, b) => a.name.localeCompare(b.name));
-      setVoices(english);
-    };
-    load();
-    window.speechSynthesis.addEventListener('voiceschanged', load);
-    return () => window.speechSynthesis.removeEventListener('voiceschanged', load);
-  }, []);
+  useEffect(() => { try { setVoice(resolveTwilioVoice(window.localStorage.getItem(TWILIO_VOICE_STORAGE_KEY))); } catch {} }, []);
 
   useEffect(() => {
     transcriptRef.current?.scrollTo({ top: transcriptRef.current.scrollHeight });
   }, [turns]);
-
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
 
   if (!target) return null;
 
@@ -126,42 +106,9 @@ export function VoiceConsole({
     callbackNumber: 'the number on your invoice',
   };
 
-  function speak(text: string, force = false) {
-    if ((!soundOn && !force) || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    const voices = window.speechSynthesis.getVoices();
-    const natural = voices.filter((voice) =>
-      /natural|neural|google|premium|enhanced/i.test(voice.name),
-    );
-    utterance.voice =
-      voices.find((voice) => voice.voiceURI === voiceURI) ??
-      natural.find((voice) => voice.lang.toLowerCase() === 'en-ca') ??
-      natural.find((voice) => voice.lang.toLowerCase().startsWith('en')) ??
-      voices.find((voice) => voice.lang.toLowerCase() === 'en-ca') ??
-      voices.find((voice) => voice.lang.toLowerCase().startsWith('en')) ??
-      null;
-    utterance.lang = utterance.voice?.lang ?? 'en-CA';
-    utterance.rate = 1.04;
-    utterance.pitch = 0.96;
-    window.speechSynthesis.speak(utterance);
-  }
-
-  function toggleSound() {
-    if (soundOn) window.speechSynthesis?.cancel();
-    setSoundOn((current) => !current);
-  }
-
-  function chooseVoice(uri: string) {
-    setVoiceURI(uri);
-    try {
-      if (uri) window.localStorage.setItem(VOICE_KEY, uri);
-      else window.localStorage.removeItem(VOICE_KEY);
-    } catch {}
-  }
+  function chooseVoice(id: string) { const v=resolveTwilioVoice(id); setVoice(v); try{window.localStorage.setItem(TWILIO_VOICE_STORAGE_KEY,v.id);}catch{} }
 
   function reset(nextId?: string) {
-    window.speechSynthesis?.cancel();
     if (nextId) setSelectedId(nextId);
     setStage('pick');
     setTurns([]);
@@ -181,7 +128,6 @@ export function VoiceConsole({
 
   function startCall() {
     const line = openingLine(ctx);
-    speak(line);
     setStage('opening');
     setTurns((prev) => [
       ...prev,
@@ -193,7 +139,6 @@ export function VoiceConsole({
   function finish(next: VoiceOutcome, customerSaid: string, dateLabel?: string) {
     const record = outcomeRecord(ctx, next, dateLabel);
     const line = outcomeLine(ctx, next, dateLabel);
-    speak(line);
     setOutcome(next);
     setStage('done');
     setTurns((prev) => [
@@ -227,7 +172,6 @@ export function VoiceConsole({
 
   function customerContinues() {
     const line = optionsLine(ctx);
-    speak(line);
     setStage('options');
     setTurns((prev) => [
       ...prev,
@@ -298,26 +242,17 @@ export function VoiceConsole({
               </p>
             </div>
             <span className="chip">{stage === 'done' ? 'Logged' : 'Simulated live'}</span>
-            <button type="button" className="btn btn-quiet" onClick={toggleSound} aria-pressed={soundOn}>
-              {soundOn ? 'Sound on' : 'Sound off'}
-            </button>
             <label className="field-label" htmlFor="voice-picker">Voice</label>
             <select
               id="voice-picker"
               className="input"
-              value={voiceURI}
+              value={voice.id}
               onChange={(event) => chooseVoice(event.target.value)}
             >
-              <option value="">Best available (auto)</option>
-              {voices.map((voice) => (
-                <option key={voice.voiceURI} value={voice.voiceURI}>
-                  {voice.name} ({voice.lang})
-                </option>
+              {TWILIO_VOICE_OPTIONS.map((option) => (
+                <option key={option.id} value={option.id}>{option.name}</option>
               ))}
             </select>
-            <button type="button" className="btn btn-quiet" onClick={() => speak(openingLine(ctx), true)}>
-              Preview
-            </button>
           </div>
 
           <div className="voice-transcript" ref={transcriptRef} aria-live="polite">
