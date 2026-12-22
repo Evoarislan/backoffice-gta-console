@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatCad } from '@/lib/format';
-import { TWILIO_VOICE_OPTIONS, TWILIO_VOICE_STORAGE_KEY, resolveTwilioVoice } from '@/lib/voice/voices';
+import { TWILIO_VOICE_STORAGE_KEY, resolveTwilioVoice, type TwilioVoiceOption } from '@/lib/voice/voices';
+import { VoicePreview } from '@/components/voice/VoicePreview';
 import {
   OUTCOME_LABEL,
   openingLine,
@@ -106,7 +107,7 @@ export function VoiceConsole({
     callbackNumber: 'the number on your invoice',
   };
 
-  function chooseVoice(id: string) { const v=resolveTwilioVoice(id); setVoice(v); try{window.localStorage.setItem(TWILIO_VOICE_STORAGE_KEY,v.id);}catch{} }
+  function chooseVoice(v: TwilioVoiceOption) { setVoice(v); try{window.localStorage.setItem(TWILIO_VOICE_STORAGE_KEY,v.id);}catch{} }
 
   function reset(nextId?: string) {
     if (nextId) setSelectedId(nextId);
@@ -242,18 +243,8 @@ export function VoiceConsole({
               </p>
             </div>
             <span className="chip">{stage === 'done' ? 'Logged' : 'Simulated live'}</span>
-            <label className="field-label" htmlFor="voice-picker">Voice</label>
-            <select
-              id="voice-picker"
-              className="input"
-              value={voice.id}
-              onChange={(event) => chooseVoice(event.target.value)}
-            >
-              {TWILIO_VOICE_OPTIONS.map((option) => (
-                <option key={option.id} value={option.id}>{option.name}</option>
-              ))}
-            </select>
           </div>
+          <VoicePreview selectedId={voice.id} onChoose={chooseVoice} />
 
           <div className="voice-transcript" ref={transcriptRef} aria-live="polite">
             {turns.length === 0 ? (

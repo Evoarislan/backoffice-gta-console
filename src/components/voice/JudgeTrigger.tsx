@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { TWILIO_VOICE_OPTIONS, TWILIO_VOICE_STORAGE_KEY, resolveTwilioVoice } from '@/lib/voice/voices';
+import { TWILIO_VOICE_STORAGE_KEY, resolveTwilioVoice, type TwilioVoiceOption } from '@/lib/voice/voices';
+import { VoicePreview } from '@/components/voice/VoicePreview';
 
 type CallState = 'idle' | 'connecting' | 'live' | 'ended';
 
@@ -128,16 +129,11 @@ export function JudgeTrigger() {
         </div>
       </div>
 
+      <VoicePreview
+        selectedId={voice.id}
+        onChoose={(v: TwilioVoiceOption) => { setVoice(v); try { window.localStorage.setItem(TWILIO_VOICE_STORAGE_KEY, v.id); } catch {} }}
+      />
       <div className="judge-grid">
-        <label>
-          Voice
-          <select
-            value={voice.id}
-            onChange={(e) => { const v = resolveTwilioVoice(e.target.value); setVoice(v); try { window.localStorage.setItem(TWILIO_VOICE_STORAGE_KEY, v.id); } catch {} }}
-          >
-            {TWILIO_VOICE_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-          </select>
-        </label>
         <label>
           Your email for the notice
           <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" inputMode="email" autoComplete="email" />

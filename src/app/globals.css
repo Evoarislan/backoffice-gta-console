@@ -3351,3 +3351,22 @@ a:focus-visible, button:focus-visible, .btn:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Voice preview sounds: four approved voices only */
+.voice-preview { display: grid; gap: 8px; margin: 4px 0 14px; }
+.voice-preview-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.voice-preview-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+  font: inherit; transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+.voice-preview-btn:hover { transform: translateY(-1px); border-color: var(--brand-2); }
+.voice-preview-btn.is-selected { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.voice-preview-btn.is-playing .voice-preview-icon { animation: voice-preview-pulse 1s ease-in-out infinite; }
+.voice-preview-icon { font-size: 11px; line-height: 1; }
+.voice-preview-name { font-weight: 700; }
+.voice-preview-character { font-size: 12px; opacity: .75; }
+@keyframes voice-preview-pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+.judge-card .judge-grid { grid-template-columns: 1fr 1fr; }
+@media (max-width: 700px) { .judge-card .judge-grid { grid-template-columns: minmax(0,1fr); } }
