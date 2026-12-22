@@ -57,7 +57,7 @@ export default async function VoicePage() {
 
       <p className="table-note">
         Voice is the escalation step. See the full channel sequence at <a href="/channels">/channels</a>. This version runs a simulated call in the browser, so it costs nothing and dials
-        nobody. Tap a voice above to hear a preview approximation of the four approved voices. The Twilio-ready endpoints live at /api/voice/twiml and /api/voice/relay
+        nobody. Pick one of the four approved voices from the drop down, preview it with the play button, and the simulated call speaks the opening in that voice with the transcript in step. The Twilio-ready endpoints live at /api/voice/twiml and /api/voice/relay
         and use the same script. Live calling turns on only with promo credits and the
         owner approving each call.
       </p>

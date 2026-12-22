@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatCad } from '@/lib/format';
-import { TWILIO_VOICE_STORAGE_KEY, resolveTwilioVoice, type TwilioVoiceOption } from '@/lib/voice/voices';
+import { TWILIO_VOICE_STORAGE_KEY, VOICE_AUDIO_STOP_EVENT, resolveTwilioVoice, type TwilioVoiceOption } from '@/lib/voice/voices';
 import { VoicePreview } from '@/components/voice/VoicePreview';
 import {
   OUTCOME_LABEL,
@@ -66,7 +66,10 @@ export function VoiceConsole({
   const [promiseDate, setPromiseDate] = useState('');
   const [audit, setAudit] = useState<AuditRow[]>([]);
   const [voice, setVoice] = useState(resolveTwilioVoice(null));
+  const [speaking, setSpeaking] = useState(false);
+  const [spokenFraction, setSpokenFraction] = useState(1);
   const transcriptRef = useRef<HTMLDivElement>(null);
+  const callAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const target = useMemo(
     () => targets.find((item) => item.invoiceId === selectedId) ?? targets[0],
@@ -86,7 +89,27 @@ export function VoiceConsole({
 
   useEffect(() => {
     transcriptRef.current?.scrollTo({ top: transcriptRef.current.scrollHeight });
-  }, [turns]);
+  }, [turns, spokenFraction]);
+
+  function stopCallAudio(revealAll = true) {
+    callAudioRef.current?.pause();
+    callAudioRef.current = null;
+    setSpeaking(false);
+    if (revealAll) setSpokenFraction(1);
+  }
+
+  useEffect(() => {
+    const onStop = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== 'call') stopCallAudio();
+    };
+    window.addEventListener(VOICE_AUDIO_STOP_EVENT, onStop);
+    return () => {
+      window.removeEventListener(VOICE_AUDIO_STOP_EVENT, onStop);
+      callAudioRef.current?.pause();
+      callAudioRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (!target) return null;
 
@@ -107,9 +130,10 @@ export function VoiceConsole({
     callbackNumber: 'the number on your invoice',
   };
 
-  function chooseVoice(v: TwilioVoiceOption) { setVoice(v); try{window.localStorage.setItem(TWILIO_VOICE_STORAGE_KEY,v.id);}catch{} }
+  function chooseVoice(v: TwilioVoiceOption) { stopCallAudio(); setVoice(v); try{window.localStorage.setItem(TWILIO_VOICE_STORAGE_KEY,v.id);}catch{} }
 
   function reset(nextId?: string) {
+    stopCallAudio();
     if (nextId) setSelectedId(nextId);
     setStage('pick');
     setTurns([]);
@@ -135,6 +159,22 @@ export function VoiceConsole({
       { speaker: 'system', text: `Dialing ${target.contactName} at ${target.phone} (simulated).` },
       { speaker: 'agent', text: line },
     ]);
+    // Play the selected approved voice. The transcript reveals word by
+    // word in step with the audio; reply buttons wait until it ends.
+    window.dispatchEvent(new CustomEvent(VOICE_AUDIO_STOP_EVENT, { detail: 'call' }));
+    stopCallAudio(false);
+    setSpokenFraction(0);
+    const audio = new Audio(voice.previewSrc);
+    callAudioRef.current = audio;
+    audio.ontimeupdate = () => {
+      if (audio.duration > 0) {
+        setSpokenFraction(Math.min(1, audio.currentTime / audio.duration));
+      }
+    };
+    audio.onended = () => stopCallAudio();
+    audio.onerror = () => stopCallAudio();
+    setSpeaking(true);
+    void audio.play().catch(() => stopCallAudio());
   }
 
   function finish(next: VoiceOutcome, customerSaid: string, dateLabel?: string) {
@@ -242,7 +282,7 @@ export function VoiceConsole({
                   : 'Play the customer with the reply buttons.'}
               </p>
             </div>
-            <span className="chip">{stage === 'done' ? 'Logged' : 'Simulated live'}</span>
+            <span className="chip">{stage === 'done' ? 'Logged' : speaking ? `${voice.name} speaking` : 'Simulated live'}</span>
           </div>
           <VoicePreview selectedId={voice.id} onChoose={chooseVoice} />
 
@@ -253,22 +293,42 @@ export function VoiceConsole({
                 exactly as the customer would hear it.
               </p>
             ) : (
-              turns.map((turn, index) => (
-                <div key={index} className={`voice-turn is-${turn.speaker}`}>
+              turns.map((turn, index) => {
+                const isSpeakingTurn =
+                  speaking && turn.speaker === 'agent' && index === turns.length - 1;
+                const words = turn.text.split(' ');
+                const shown = isSpeakingTurn
+                  ? words.slice(0, Math.max(1, Math.ceil(spokenFraction * words.length))).join(' ')
+                  : turn.text;
+                return (
+                <div key={index} className={`voice-turn is-${turn.speaker}${isSpeakingTurn ? ' is-speaking' : ''}`}>
                   <span className="voice-who">
                     {turn.speaker === 'agent'
-                      ? 'AI assistant'
+                      ? `AI assistant · ${voice.name}`
                       : turn.speaker === 'customer'
                         ? target.contactName
                         : 'Console'}
                   </span>
-                  <p>{turn.text}</p>
+                  <p>{shown}{isSpeakingTurn ? ' …' : ''}</p>
+                  {isSpeakingTurn ? (
+                    <div className="voice-speak-bar" aria-hidden="true">
+                      <span style={{ width: `${Math.round(spokenFraction * 100)}%` }} />
+                    </div>
+                  ) : null}
                 </div>
-              ))
+                );
+              })
             )}
           </div>
 
-          {stage === 'opening' ? (
+          {stage === 'opening' && speaking ? (
+            <div className="voice-replies">
+              <span className="field-hint">{voice.name} is speaking the opening. Reply buttons appear when the line ends.</span>
+              <button type="button" className="btn" onClick={() => stopCallAudio()}>Skip voice</button>
+            </div>
+          ) : null}
+
+          {stage === 'opening' && !speaking ? (
             <div className="voice-replies">
               <button type="button" className="btn btn-approve" onClick={customerContinues}>Yes, go ahead</button>
               <button type="button" className="btn" onClick={() => finish('wrong-number', 'Sorry, you have the wrong person.')}>Wrong person</button>

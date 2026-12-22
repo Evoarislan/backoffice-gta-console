@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { TWILIO_VOICE_OPTIONS, type TwilioVoiceOption } from '@/lib/voice/voices';
+import { useEffect, useId, useRef, useState } from 'react';
+import { TWILIO_VOICE_OPTIONS, VOICE_AUDIO_STOP_EVENT, type TwilioVoiceOption } from '@/lib/voice/voices';
 
 /**
- * Preview sounds for the four pre-approved voices only.
- * Plays a labelled approximation mp3; the exact Google Chirp3-HD
- * voice is what the customer hears on the real Twilio call.
+ * Voice selection for the four pre-approved voices only: a drop down
+ * menu with a preview play button beside it. The preview plays a
+ * labelled approximation mp3; the exact Google Chirp3-HD voice is
+ * what the customer hears on the real Twilio call.
  * No browser speech synthesis, no other voices.
  */
 export function VoicePreview({
@@ -17,56 +18,81 @@ export function VoicePreview({
   onChoose: (voice: TwilioVoiceOption) => void;
 }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [playingId, setPlayingId] = useState<string | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const selectId = useId();
+
+  const selected =
+    TWILIO_VOICE_OPTIONS.find((voice) => voice.id === selectedId) ?? TWILIO_VOICE_OPTIONS[0];
 
   useEffect(() => {
+    const onStop = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== 'preview') stop();
+    };
+    window.addEventListener(VOICE_AUDIO_STOP_EVENT, onStop);
     return () => {
+      window.removeEventListener(VOICE_AUDIO_STOP_EVENT, onStop);
       audioRef.current?.pause();
       audioRef.current = null;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function toggle(voice: TwilioVoiceOption) {
+  function stop() {
+    audioRef.current?.pause();
+    audioRef.current = null;
+    setPlaying(false);
+  }
+
+  function choose(id: string) {
+    const voice = TWILIO_VOICE_OPTIONS.find((option) => option.id === id);
+    if (!voice) return;
+    stop();
     onChoose(voice);
-    if (playingId === voice.id) {
-      audioRef.current?.pause();
-      setPlayingId(null);
+  }
+
+  function togglePreview() {
+    if (playing) {
+      stop();
       return;
     }
-    audioRef.current?.pause();
-    const audio = new Audio(voice.previewSrc);
+    window.dispatchEvent(new CustomEvent(VOICE_AUDIO_STOP_EVENT, { detail: 'preview' }));
+    const audio = new Audio(selected.previewSrc);
     audioRef.current = audio;
-    audio.onended = () => setPlayingId(null);
-    audio.onerror = () => setPlayingId(null);
-    setPlayingId(voice.id);
-    void audio.play().catch(() => setPlayingId(null));
+    audio.onended = () => setPlaying(false);
+    audio.onerror = () => setPlaying(false);
+    setPlaying(true);
+    void audio.play().catch(() => setPlaying(false));
   }
 
   return (
     <div className="voice-preview">
-      <span className="field-label" id="voice-preview-label">Voice, tap to hear a preview</span>
-      <div className="voice-preview-row" role="group" aria-labelledby="voice-preview-label">
-        {TWILIO_VOICE_OPTIONS.map((voice) => {
-          const playing = playingId === voice.id;
-          const selected = selectedId === voice.id;
-          return (
-            <button
-              key={voice.id}
-              type="button"
-              className={`voice-preview-btn${selected ? ' is-selected' : ''}${playing ? ' is-playing' : ''}`}
-              onClick={() => toggle(voice)}
-              aria-pressed={selected}
-              aria-label={`${playing ? 'Stop' : 'Play'} ${voice.name} preview and select ${voice.name}`}
-            >
-              <span className="voice-preview-icon" aria-hidden="true">{playing ? '■' : '▶'}</span>
-              <span className="voice-preview-name">{voice.name}</span>
-              <span className="voice-preview-character">{voice.character}</span>
-            </button>
-          );
-        })}
+      <label className="field-label" htmlFor={selectId}>Voice</label>
+      <div className="voice-preview-row">
+        <select
+          id={selectId}
+          className="input voice-preview-select"
+          value={selected.id}
+          onChange={(event) => choose(event.target.value)}
+        >
+          {TWILIO_VOICE_OPTIONS.map((voice) => (
+            <option key={voice.id} value={voice.id}>
+              {voice.name} · {voice.character}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          className={`voice-preview-btn voice-preview-play${playing ? ' is-playing' : ''}`}
+          onClick={togglePreview}
+          aria-pressed={playing}
+          aria-label={`${playing ? 'Stop' : 'Play'} ${selected.name} preview`}
+        >
+          <span className="voice-preview-icon" aria-hidden="true">{playing ? '■' : '▶'}</span>
+          <span className="voice-preview-name">{playing ? 'Stop' : 'Preview'}</span>
+        </button>
       </div>
       <p className="field-hint">
-        Preview sounds are close approximations so you can audition the four approved
+        Preview sound is a close approximation so you can audition the four approved
         voices. The exact Google Chirp voice plays on the real call.
       </p>
     </div>

@@ -20,6 +20,8 @@ export const TWILIO_VOICE_OPTIONS: TwilioVoiceOption[] = [
 ];
 export const DEFAULT_TWILIO_VOICE = TWILIO_VOICE_OPTIONS[0];
 export const TWILIO_VOICE_STORAGE_KEY = 'backoffice_twilio_voice';
+/** Fired so preview audio and simulated-call audio never overlap. */
+export const VOICE_AUDIO_STOP_EVENT = 'backoffice-voice-audio-stop';
 export function resolveTwilioVoice(value?: string | null) {
   if (!value) return DEFAULT_TWILIO_VOICE;
   const n = value.trim().toLowerCase();

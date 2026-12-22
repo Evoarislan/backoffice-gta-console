@@ -3370,3 +3370,131 @@ a:focus-visible, button:focus-visible, .btn:focus-visible {
 @keyframes voice-preview-pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
 .judge-card .judge-grid { grid-template-columns: 1fr 1fr; }
 @media (max-width: 700px) { .judge-card .judge-grid { grid-template-columns: minmax(0,1fr); } }
+
+/* ---------- voice alignment fix, Dec 21 2026 ----------
+   Preview row was flush to the card edge (no padding), the generic
+   .card + .card top margin offset the right grid card, and the two
+   cards ended at different heights. Scoped to voice surfaces. */
+
+.voice-grid {
+  align-items: stretch;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.voice-grid > .card {
+  margin-top: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.voice-grid .card-head {
+  align-items: center;
+  flex-wrap: nowrap;
+}
+.voice-grid .card-head > div { min-width: 0; }
+.voice-grid .card-head .chip { flex: none; }
+
+.voice-pick {
+  flex: 1;
+  padding: 20px 24px 24px;
+  gap: 14px;
+  align-items: stretch;
+}
+.voice-pick .field-label { margin-bottom: 0; }
+.voice-pick .btn { align-self: flex-start; margin-top: auto; }
+.voice-facts { gap: 12px 20px; }
+
+.voice-preview {
+  padding: 18px 24px 2px;
+  margin: 0;
+  gap: 10px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+.judge-card .voice-preview { padding: 0; }
+.voice-preview .field-label { margin-bottom: 0; }
+.voice-preview-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.voice-preview-btn {
+  justify-content: center;
+  min-width: 0;
+  padding: 10px 8px;
+  white-space: nowrap;
+}
+.voice-preview .field-hint { margin: 0; }
+
+.voice-transcript {
+  flex: 1;
+  padding: 14px 24px 24px;
+}
+.voice-empty { margin: 0; }
+.voice-replies { padding: 16px 24px 20px; }
+
+.voice-audit { margin-top: 0; }
+.voice-audit-list { margin: 0; padding: 0; list-style: none; }
+.voice-audit-list li { padding: 16px 24px; }
+.voice-audit-list li p { margin: 0; }
+.voice-audit-top { align-items: center; margin-bottom: 6px; }
+.voice-audit-empty { padding: 18px 24px 22px; margin: 0; }
+
+@media (max-width: 1240px) {
+  .voice-preview-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .voice-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .voice-pick { padding: 18px 18px 20px; }
+  .voice-preview { padding: 16px 18px 2px; }
+  .judge-card .voice-preview { padding: 0; }
+  .voice-transcript { padding: 12px 18px 20px; }
+  .voice-replies { padding: 14px 18px 18px; }
+  .voice-audit-list li { padding: 14px 18px; }
+  .voice-grid .card-head { padding: 18px 18px 14px; }
+  .voice-facts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .voice-preview-btn { padding: 10px 6px; gap: 6px; }
+}
+
+/* Voice drop down with preview play button beside it */
+.voice-preview-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+.voice-preview-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+.voice-preview-play {
+  flex: none;
+  align-self: stretch;
+  padding: 10px 18px;
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+}
+.voice-preview-play:hover { border-color: var(--brand-2); background: var(--brand-2); }
+@media (max-width: 560px) {
+  .voice-preview-play { padding: 10px 14px; }
+}
+
+/* Simulated call speaks with the selected approved voice */
+.voice-turn.is-speaking { border-color: var(--brand-3); box-shadow: 0 0 0 3px rgba(29, 138, 99, 0.14); }
+.voice-speak-bar {
+  height: 5px;
+  margin-top: 9px;
+  border-radius: 999px;
+  background: rgba(20, 96, 74, 0.16);
+  overflow: hidden;
+}
+.voice-speak-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand-3), var(--brand));
+  transition: width 160ms linear;
+}
