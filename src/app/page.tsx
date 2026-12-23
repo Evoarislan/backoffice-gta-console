@@ -36,7 +36,6 @@ export default function LandingPage() {
     <div className="lk">
       <div className="lk-blob lk-b1" aria-hidden="true" />
       <div className="lk-blob lk-b2" aria-hidden="true" />
-      <div className="lk-blob lk-b3" aria-hidden="true" />
       <div className="lk-wrap">
         <header className="lk-nav">
           <Link href="/" className="lk-logo">BackOffice<span>.</span></Link>
