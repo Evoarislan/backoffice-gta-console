@@ -189,11 +189,10 @@ export function suiteCard() {
     pricing: {
       amount: 59,
       billingPeriod: 'month',
-      currency: null,
-      currencyNote:
-        'Published price is $59 a month without a named currency. Do not assume CAD or USD. Confirm currency with the owner before purchase or quoting.',
+      currency: 'CAD',
+      currencyNote: 'Published price is CAD $59 a month.',
       includes:
-        'Up to 40 open invoices chased, approval queue, audit log, weekly owner report. First 30 days as a pilot. Collect at least $59 in overdue invoices in the first 30 days or that month is refunded.',
+        'Up to 40 open invoices chased, approval queue, audit log, weekly owner report. First 30 days as a pilot. Collect at least CAD $59 in overdue invoices in the first 30 days or that month is refunded.',
     },
     contact: {
       url: DOCS_URL,

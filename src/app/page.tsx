@@ -3,7 +3,7 @@ import Link from 'next/link';
 export const metadata = {
   title: 'BackOffice GTA. Overdue invoices, chased for you. You approve every send.',
   description:
-    'Invoice chasing for GTA trades companies. Email notice, owner approval, voice reminder, outcome logged. $59 a month, collect at least $59 in 30 days or that month is refunded.',
+    'Invoice chasing for GTA trades companies. Email notice, owner approval, voice reminder, outcome logged. CAD $59 a month, collect at least CAD $59 in 30 days or that month is refunded.',
 };
 
 const WORKFLOW = ['Email notice', 'Owner approves', 'Voice call', 'Promise or dispute', 'Audit log'];
@@ -12,7 +12,7 @@ const TIMELINE = [
   { when: 'Today', title: 'Import open invoices', body: 'Connect or import what is already owed. We agree the overdue baseline together, so Day 30 is measured against a real number.' },
   { when: 'This week', title: 'Approve the first chases', body: 'You review the first drafts, set the ladder, and approve who gets emailed or called. Nothing sends without you.' },
   { when: 'Next week', title: 'Chases running', body: 'Email notices and voice reminders go out on the ladder you approved. Every outcome lands back in your queue.' },
-  { when: 'Day 30', title: 'Collected report', body: 'Collected dollars against the baseline, with the guarantee check. Collect at least $59 in overdue invoices or that month is refunded.' },
+  { when: 'Day 30', title: 'Collected report', body: 'Collected dollars against the baseline, with the guarantee check. Collect at least CAD $59 in overdue invoices or that month is refunded.' },
 ];
 
 const CAPABILITIES = [
@@ -27,8 +27,8 @@ const CAPABILITIES = [
 const FAQS = [
   { q: 'Is this collections?', a: 'No. This is first-party accounts receivable admin on behalf of your business. You approve every send, the tone stays polite, and disputes come straight back to you.' },
   { q: 'Do you take payment on the call?', a: 'No. The call confirms the payment link was emailed and offers three outcomes: pay from the link, promise a date, or flag it to the owner.' },
-  { q: 'What does $59 include?', a: 'Up to 40 open invoices chased, the approval queue, the audit log, and a weekly owner report. $59 a month, first 30 days as a pilot.' },
-  { q: 'What if it collects nothing?', a: 'If we do not collect at least $59 in overdue invoices in your first 30 days, that month is refunded.' },
+  { q: 'What does CAD $59 include?', a: 'Up to 40 open invoices chased, the approval queue, the audit log, and a weekly owner report. CAD $59 a month, first 30 days as a pilot.' },
+  { q: 'What if it collects nothing?', a: 'If we do not collect at least CAD $59 in overdue invoices in your first 30 days, that month is refunded.' },
 ];
 
 const JSON_LD = [
@@ -50,12 +50,14 @@ const JSON_LD = [
     offers: {
       '@type': 'Offer',
       price: '59',
+      priceCurrency: 'CAD',
       priceSpecification: {
         '@type': 'UnitPriceSpecification',
         price: '59',
+        priceCurrency: 'CAD',
         unitText: 'month',
         description:
-          'Published price is $59 a month without a named currency. Confirm currency before purchase. Up to 40 open invoices chased, approval queue, audit log, weekly owner report. First 30 days as a pilot.',
+          'Published price is CAD $59 a month. Up to 40 open invoices chased, approval queue, audit log, weekly owner report. First 30 days as a pilot.',
       },
       url: 'https://backoffice-gta-console.vercel.app/#pricing',
     },
@@ -90,7 +92,7 @@ export default function LandingPage() {
         </header>
 
         <section className="lk-hero">
-          <p className="lk-eyebrow">For GTA trades owners · $59 a month</p>
+          <p className="lk-eyebrow">For GTA trades owners · CAD $59 a month</p>
           <h1>Overdue invoices, chased for you. <em>You approve every send.</em></h1>
           <p className="lk-sub">
             Email notice, owner approval, a polite voice reminder, outcome logged.
@@ -211,10 +213,10 @@ export default function LandingPage() {
         </section>
 
         <section className="lk-price" id="pricing">
-          <p className="lk-price-big">$59 a month.</p>
+          <p className="lk-price-big">CAD $59 a month.</p>
           <p>
             That is the whole pitch. Up to 40 open invoices chased, weekly owner report,
-            approval queue, audit log. Collect at least $59 in 30 days or that month is refunded.
+            approval queue, audit log. Collect at least CAD $59 in 30 days or that month is refunded.
           </p>
           <Link href="/today" className="lk-btn lk-btn-white">See it on demo data</Link>
         </section>

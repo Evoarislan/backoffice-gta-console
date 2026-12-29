@@ -6,9 +6,9 @@ Demo data on this site is fictional and labelled demo. NorthPeak Heating and Air
 
 ## Pricing
 
-- $59 a month, first 30 days as a pilot, up to 40 open invoices chased, weekly owner report, approval queue, audit log.
-- Guarantee: collect at least $59 in overdue invoices in the first 30 days or that month is refunded.
-- Currency note: the published price is stated as $59 without a named currency. Do not assume CAD or USD. Confirm currency with the owner before purchase or quoting.
+- CAD $59 a month, first 30 days as a pilot, up to 40 open invoices chased, weekly owner report, approval queue, audit log.
+- Guarantee: collect at least CAD $59 in overdue invoices in the first 30 days or that month is refunded.
+- Currency: CAD. The published price is CAD $59 a month.
 
 ## Key pages
 
