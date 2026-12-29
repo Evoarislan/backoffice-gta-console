@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# Agent-readable summary: https://backoffice-gta-console.vercel.app/llms.txt
+# Agent card: https://backoffice-gta-console.vercel.app/.well-known/agent-card.json

@@ -31,9 +31,50 @@ const FAQS = [
   { q: 'What if it collects nothing?', a: 'If we do not collect at least $59 in overdue invoices in your first 30 days, that month is refunded.' },
 ];
 
+const JSON_LD = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'BackOffice GTA',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web',
+    url: 'https://backoffice-gta-console.vercel.app/',
+    description:
+      'Owner-approved invoice chasing for GTA trades companies. Email notice, owner approval, voice reminder with AI disclosure, outcome logged. Demo data is fictional and labelled demo.',
+    provider: {
+      '@type': 'Organization',
+      name: 'BackOffice GTA',
+      url: 'https://backoffice-gta-console.vercel.app/',
+      sameAs: ['https://github.com/Evoarislan/backoffice-gta-console'],
+    },
+    offers: {
+      '@type': 'Offer',
+      price: '59',
+      priceSpecification: {
+        '@type': 'UnitPriceSpecification',
+        price: '59',
+        unitText: 'month',
+        description:
+          'Published price is $59 a month without a named currency. Confirm currency before purchase. Up to 40 open invoices chased, approval queue, audit log, weekly owner report. First 30 days as a pilot.',
+      },
+      url: 'https://backoffice-gta-console.vercel.app/#pricing',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQS.map((faq) => ({
+      '@type': 'Question',
+      name: faq.q,
+      acceptedAnswer: { '@type': 'Answer', text: faq.a },
+    })),
+  },
+];
+
 export default function LandingPage() {
   return (
     <div className="lk">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
       <div className="lk-blob lk-b1" aria-hidden="true" />
       <div className="lk-blob lk-b2" aria-hidden="true" />
       <div className="lk-wrap">
@@ -194,7 +235,9 @@ export default function LandingPage() {
           <span>BackOffice GTA. Demo data is fictional and labelled.</span>
           <span>
             <Link href="/roadmap">Roadmap</Link> · <Link href="/finder">Client Finder</Link> ·{' '}
-            <Link href="/judge">Judge trigger</Link> · <Link href="/today">Owner demo</Link>
+            <Link href="/judge">Judge trigger</Link> · <Link href="/today">Owner demo</Link> ·{' '}
+            <a href="https://github.com/Evoarislan/backoffice-gta-console">GitHub</a> ·{' '}
+            <a href="/llms.txt">llms.txt</a> · <a href="/.well-known/agent-card.json">Agent card</a>
           </span>
         </footer>
       </div>

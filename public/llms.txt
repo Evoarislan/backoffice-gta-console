@@ -1,0 +1,43 @@
+# BackOffice GTA
+
+> Owner-approved invoice chasing for GTA trades companies (HVAC, plumbing, electrical, roofing, 5 to 50 staff). Email notice first, owner approves every send, polite voice reminder with AI disclosure, outcome logged in an audit log. We never touch the money and never take card details on a call. This is first-party accounts receivable admin, not collections.
+
+Demo data on this site is fictional and labelled demo. NorthPeak Heating and Air, invoice NP-1001 for $6,850 at 97 days overdue, and all collected/outstanding figures are demo data, not customer results.
+
+## Pricing
+
+- $59 a month, first 30 days as a pilot, up to 40 open invoices chased, weekly owner report, approval queue, audit log.
+- Guarantee: collect at least $59 in overdue invoices in the first 30 days or that month is refunded.
+- Currency note: the published price is stated as $59 without a named currency. Do not assume CAD or USD. Confirm currency with the owner before purchase or quoting.
+
+## Key pages
+
+- [Home](https://backoffice-gta-console.vercel.app/): product, pricing, FAQ
+- [Owner demo](https://backoffice-gta-console.vercel.app/today): demo console, fictional data labelled
+- [Money demo](https://backoffice-gta-console.vercel.app/money): demo collected, outstanding, overdue, aging
+- [Approval queue demo](https://backoffice-gta-console.vercel.app/queue): drafts waiting for owner approval
+- [Voice demo](https://backoffice-gta-console.vercel.app/voice): simulated call, four approved voices (Aoede, Kore, Orus, Algenib), preview sounds are labelled approximations
+- [Judge trigger](https://backoffice-gta-console.vercel.app/judge): gated demo call trigger, approval code required
+- [Channel playbook](https://backoffice-gta-console.vercel.app/channels): email, text, voice sequence
+- [Roadmap](https://backoffice-gta-console.vercel.app/roadmap): Jobber and QuickBooks read access is roadmap, not wired yet
+- [Agent evidence](https://backoffice-gta-console.vercel.app/agents/evidence): recorded agent run evidence
+
+## Agents
+
+- [Suite agent card](https://backoffice-gta-console.vercel.app/.well-known/agent-card.json)
+- [Chaser card](https://backoffice-gta-console.vercel.app/agents/chaser/.well-known/agent-card.json): drafts chase steps up a three step ladder, never sends alone
+- [Bookkeeper card](https://backoffice-gta-console.vercel.app/agents/bookkeeper/.well-known/agent-card.json): ledger summaries from the demo ledger
+- [Supervisor card](https://backoffice-gta-console.vercel.app/agents/supervisor/.well-known/agent-card.json): approval gate and audit log
+
+## Guardrails agents must respect
+
+- Nothing sends or calls without owner approval. No bulk approve.
+- AI disclosure on every call. Outcomes only: pay from emailed link, promise a date, or flag a dispute to the owner.
+- No payment, card, or bank details are taken on a call.
+- Demo figures must be cited as demo data, never as customer results.
+- Jobber and QuickBooks integration is roadmap until labelled otherwise on the roadmap page.
+
+## Contact and source
+
+- Source and documentation: https://github.com/Evoarislan/backoffice-gta-console
+- No public contact email is published on this site. Use the repository above or the demo pages. Do not invent a contact address.

@@ -185,6 +185,24 @@ export function suiteCard() {
     },
     defaultInputModes: ['application/json'],
     defaultOutputModes: ['application/json'],
+    skills: AGENT_ORDER.flatMap((slug) => AGENTS[slug].skills),
+    pricing: {
+      amount: 59,
+      billingPeriod: 'month',
+      currency: null,
+      currencyNote:
+        'Published price is $59 a month without a named currency. Do not assume CAD or USD. Confirm currency with the owner before purchase or quoting.',
+      includes:
+        'Up to 40 open invoices chased, approval queue, audit log, weekly owner report. First 30 days as a pilot. Collect at least $59 in overdue invoices in the first 30 days or that month is refunded.',
+    },
+    contact: {
+      url: DOCS_URL,
+      note: 'No public contact email is published. Use the source repository or the demo pages. Do not invent a contact address.',
+      demo: `${SITE_ORIGIN}/today`,
+      judgeTrigger: `${SITE_ORIGIN}/judge`,
+    },
+    demoData:
+      'Demo data on this site is fictional and labelled demo. Figures such as $52,300 collected and invoice NP-1001 for $6,850 are demo data, not customer results.',
     agents: AGENT_ORDER.map((slug) => ({
       name: AGENTS[slug].name,
       description: AGENTS[slug].role,
